@@ -1,0 +1,365 @@
+﻿// Curated summaries (from reading the repo source + commit history).
+const DONE = [
+  { icon: "🗺️", title: "Dunia & Map", unit: "zona", count: 12, items: [
+    "The Prairie multi-elevasi + Havenbrook Village 2-tier",
+    "The Forest 10x sebagai hub (Prairie, Big Bay, Desert, South Frontier)",
+    "Big Bay & Dojo's Approach (Terrain Water, tekstur)",
+    "The Mountain 368 stud, 5 jalur pendakian, Mountain Outpost",
+    "Dead Man's Grotto bertingkat + Cold Trail cliff",
+    "Lighting & color grading per zona, fix Z-fighting",
+  ]},
+  { icon: "⚔️", title: "Combat", unit: "senjata", count: 4, items: [
+    "CombatService + DamageService server-authoritative",
+    "Old Sword, Wooden Dagger, Copper Sword, Magic Branch",
+    "Heavy wind-up glint emas (merah = unparryable)",
+    "Balance hitstun / stagger untuk player & musuh",
+    "Air Stomp, Ground Slam, Hero Landing",
+  ]},
+  { icon: "👹", title: "Musuh & AI", unit: "musuh", count: 3, items: [
+    "Thief dengan pola serangan & weapon pool",
+    "Armored Thief",
+    "Prairie Slime",
+    "Spawn populasi Prairie (EnemyConfig)",
+  ]},
+  { icon: "🖌️", title: "UI hand-drawn", unit: "layar", count: 9, items: [
+    "Main Menu gaya Persona + 5 slot save",
+    "HUD gameplay, Hotbar, Status, Cooldown",
+    "Bag (Materials/Key Items) + Backpack senjata (E) + tooltip",
+    "Character Customizer (wajah, rambut, ras)",
+    "Tema ink 9-slice (18 PNG) + font Bodoni",
+    "Banner Quest Started/Updated/Completed, fade saat mati",
+    "Setting ukuran HUD 75%–140%",
+  ]},
+  { icon: "🕺", title: "Animasi R6", unit: "set clip", count: 3, items: [
+    "Locomotion R6 (walk/sprint) dengan priority blending",
+    "Combo Old Sword",
+    "Minum potion & makan apple",
+    "Idle 60 dtk: duduk & tancapkan senjata",
+  ]},
+  { icon: "✨", title: "VFX", unit: "tekstur", count: 10, items: [
+    "10 tekstur PNG menggantikan neon cube/sphere",
+    "Pooling, catch-up hit-stop, camera shake",
+    "Blizzard di gunung, ambient VFX dunia",
+  ]},
+  { icon: "📜", title: "NPC & Quest", unit: "quest", count: 2, items: [
+    "Elder-ton (Classic Skeleton R6) + cutscene interaktif",
+    "Captain Bram: Bandit Trouble & Meadow Bounty",
+    "Dialog NPC Mountain Outpost",
+  ]},
+  { icon: "💾", title: "Sistem inti", unit: "skill", count: 8, items: [
+    "PlayerData: 5 slot, session lease 90 dtk, autosave",
+    "Economy, Shop, Bank (Teller), Cabinet",
+    "Progression + 8 skill (Base/Aced) + stat equipment",
+    "Tebang pohon (TreeGathering)",
+    "Fast travel: 4 bed + 6 mirror",
+  ]},
+  { icon: "🛠️", title: "Tooling", unit: "tool", count: 1, items: [
+    "rojo-sync (GUI + CLI) untuk Rojo 7.7.1",
+    "WORKFLOW.md & SYNC_GUIDE.md untuk 2 developer",
+    "AGENTS.md: wajib cek origin/main dulu",
+  ]},
+];
+
+const ROADMAP = [
+  ["Merge branch fitur-handdrawn-ink-ui ke main", "19 commit (audio, Bandit Mine, Mossbud, Living Rock) masih di branch."],
+  ["Musuh es: Ice Assassin & Ice Golem", "Sudah tercatat di plannedEnemies untuk Pine Shelf, Glacier Ledge, Skyridge, Frozen Bridge."],
+  ["Teknik senjata", "Ground Slam / Air Stomp sengaja dimatikan sementara, disiapkan untuk weapon technique."],
+  ["Isi zona Desert of Foreboding Terror & Bjorn Cave", "Zona dan mirror Desert Gate sudah ada, belum ada builder khusus."],
+  ["Tambah quest", "Baru 2 quest (dari Captain Bram), keduanya target Thief."],
+];
+
+const TAGS = [
+  ["Dunia", /world|map|zona|forest|prairie|mountain|cave|grotto|bay|tebing|gua|mine|terrain|lighting/i],
+  ["UI", /\bui\b|hud|menu|hotbar|banner|backpack|bag|customizer|tooltip/i],
+  ["Combat", /combat|hitstun|stagger|parry|heavy|sword|dagger|weapon/i],
+  ["Musuh/AI", /enem|\bai\b|thief|slime|mossbud|rock|pebble|brute/i],
+  ["Animasi", /anim|R6|idle|locomotion/i],
+  ["VFX", /vfx|glint|camera shake/i],
+  ["Audio", /audio|sfx|music|ambience|sound/i],
+  ["Quest/NPC", /quest|npc|elder|bram|dialog|cutscene/i],
+  ["Tooling", /AGENTS|WORKFLOW|README|rojo|Initial/i],
+];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const tagsOf = (m) => TAGS.filter(([, re]) => re.test(m)).map(([t]) => t);
+const fmtDate = (d) => new Date(d + "T00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+
+function render(D) {
+const wip = new Set(Object.values(D.pending || {}).flat());
+const commits = D.commits.filter((c) => !c.msg.startsWith("Merge"));
+const authors = [...new Set(D.commits.map((c) => c.author))];
+
+// Hero
+const days = new Set(D.commits.map((c) => c.date)).size;
+$("#stats").innerHTML = [
+  [commits.length, "commit"],
+  [D.loc.toLocaleString("id-ID"), "baris Luau"],
+  [D.luauFiles, "file script"],
+  [D.branches.length, "branch"],
+  [days, "hari aktif"],
+  [authors.length, "kontributor"],
+].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+$("#meta").textContent = `Commit terakhir ${fmtDate(D.commits[0].date)} · data diambil ${D.generated}`;
+$("#repoLink").href = D.repo;
+$("#repoLink").textContent = D.repo.replace("https://", "");
+
+// Pending
+const byHash = Object.fromEntries(D.commits.map((c) => [c.hash, c]));
+const pendingHtml = Object.entries(D.pending || {}).map(([branch, hashes]) => {
+  const list = hashes.map((h) => byHash[h]).filter(Boolean).filter((c) => !c.msg.startsWith("Merge"));
+  const tagCount = {};
+  list.forEach((c) => tagsOf(c.msg).forEach((t) => (tagCount[t] = (tagCount[t] || 0) + 1)));
+  const who = [...new Set(list.map((c) => c.author))].join(", ");
+  const add = list.reduce((s, c) => s + c.add, 0);
+  return `<article class="branch">
+    <header><span class="pulse"></span><h3>${esc(branch)}</h3>
+      <span class="chip hot">${list.length} commit belum merge</span>
+      <span class="chip">oleh ${esc(who)}</span><span class="chip">+${add.toLocaleString("id-ID")} baris</span>
+      <span class="chip">terakhir ${fmtDate(list[0].date)}</span></header>
+    <div class="chips">${Object.entries(tagCount).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<span class="chip">${t} · ${n}</span>`).join("")}</div>
+    <ul>${list.map((c) => `<li>${esc(c.msg)}</li>`).join("")}</ul>
+  </article>`;
+}).join("");
+$("#pending").innerHTML = pendingHtml || `<p class="empty">Semua branch sudah di-merge ke main.</p>`;
+
+// Done
+$("#doneGrid").innerHTML = DONE.map((d) => `<article class="card">
+  <div class="count">${d.count}<small>${d.unit}</small></div>
+  <div class="icon">${d.icon}</div><h3>${d.title}</h3>
+  <ul>${d.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></article>`).join("");
+
+// Roadmap
+$("#roadmap").innerHTML = ROADMAP.map(([t, s]) => `<li><div><b>${esc(t)}</b><span>${esc(s)}</span></div></li>`).join("");
+
+// Activity
+const perDay = {};
+commits.forEach((c) => (perDay[c.date] = (perDay[c.date] || 0) + 1));
+const dayKeys = Object.keys(perDay).sort();
+const max = Math.max(...Object.values(perDay));
+$("#bars").innerHTML = dayKeys.map((d) => `<div class="bar" title="${d}: ${perDay[d]} commit">
+  <em>${perDay[d]}</em><i style="height:${(perDay[d] / max) * 80}%"></i><small>${d.slice(8)}/${d.slice(5, 7)}</small></div>`).join("");
+
+const perAuthor = authors.map((a) => {
+  const cs = commits.filter((c) => c.author === a);
+  return { a, n: cs.length, add: cs.reduce((s, c) => s + c.add, 0) };
+}).sort((x, y) => y.n - x.n);
+$("#authors").innerHTML = perAuthor.map((p) => `<div class="author">
+  <div><span>${esc(p.a)}</span><span>${p.n} commit · +${p.add.toLocaleString("id-ID")}</span></div>
+  <div class="track"><i style="width:${(p.n / perAuthor[0].n) * 100}%"></i></div></div>`).join("");
+
+// Timeline
+const keepA = $("#fAuthor").value, keepT = $("#fTag").value;
+$("#fAuthor").innerHTML = `<option value="">Semua kontributor</option>` + authors.map((a) => `<option>${esc(a)}</option>`).join("");
+$("#fTag").innerHTML = `<option value="">Semua kategori</option>` + TAGS.map(([t]) => `<option>${t}</option>`).join("");
+$("#fAuthor").value = keepA; $("#fTag").value = keepT;
+
+function renderLog() {
+  const q = $("#q").value.toLowerCase(), fa = $("#fAuthor").value, ft = $("#fTag").value;
+  const list = commits.filter((c) =>
+    (!q || c.msg.toLowerCase().includes(q)) && (!fa || c.author === fa) && (!ft || tagsOf(c.msg).includes(ft)));
+  const groups = {};
+  list.forEach((c) => (groups[c.date] ||= []).push(c));
+  $("#log").innerHTML = Object.entries(groups).map(([d, cs]) => `<div class="day"><time>${fmtDate(d)}</time><div>
+    ${cs.map((c) => `<div class="entry ${wip.has(c.hash) ? "wip" : ""}">
+      <div class="msg">${esc(c.msg)}</div>
+      <div class="sub"><a href="${D.repo}/commit/${c.hash}" target="_blank" rel="noopener">${c.hash}</a>
+        <span>${esc(c.author)}</span><span class="add">+${c.add}</span><span class="del">−${c.del}</span>
+        ${tagsOf(c.msg).map((t) => `<span class="tag">#${t}</span>`).join("")}
+        ${wip.has(c.hash) ? `<span class="del">● belum merge</span>` : ""}
+        ${isNew.has(c.hash) ? `<span class="new">BARU</span>` : ""}</div></div>`).join("")}
+  </div></div>`).join("") || `<p class="empty">Tidak ada commit yang cocok.</p>`;
+}
+["#q", "#fAuthor", "#fTag"].forEach((s) => ($(s).oninput = renderLog));
+renderLog();
+}
+
+// New-commit notifications
+const seen = new Set(window.REPO_DATA.commits.map((c) => c.hash));
+const isNew = new Set();
+const baseTitle = document.title;
+let unread = 0;
+
+const SOUNDS = {
+  "Konfirmasi 2": "confirmation_002.ogg",
+  "Konfirmasi 1": "confirmation_001.ogg",
+  "Konfirmasi 4": "confirmation_004.ogg",
+  "Bong": "bong_001.ogg",
+  "Kaca": "glass_002.ogg",
+  "Petik": "pluck_001.ogg",
+  "Tanya": "question_001.ogg",
+  "Muncul": "maximize_006.ogg",
+};
+const pref = { sound: localStorage.getItem("rolnuk.sound") || "confirmation_002.ogg", muted: localStorage.getItem("rolnuk.muted") === "1" };
+let audioUnlocked = false;
+
+function chime() {
+  if (pref.muted) return;
+  const a = new Audio("sounds/" + pref.sound);
+  a.volume = 0.8;
+  a.play().then(() => (audioUnlocked = true)).catch(() => {
+    // Browser blocks sound until the user interacts with the page once.
+    $("#soundBtn").classList.add("blink");
+  });
+}
+
+function setupSoundUI() {
+  const sel = $("#soundSel"), btn = $("#soundBtn");
+  sel.innerHTML = Object.entries(SOUNDS).map(([n, f]) => `<option value="${f}">${n}</option>`).join("");
+  sel.value = pref.sound;
+  const paint = () => (btn.textContent = pref.muted ? "🔕" : "🔔");
+  paint();
+  sel.onchange = () => { pref.sound = sel.value; localStorage.setItem("rolnuk.sound", sel.value); pref.muted = false; localStorage.setItem("rolnuk.muted", "0"); paint(); chime(); };
+  btn.onclick = () => {
+    btn.classList.remove("blink");
+    pref.muted = audioUnlocked ? !pref.muted : false;
+    localStorage.setItem("rolnuk.muted", pref.muted ? "1" : "0");
+    paint(); chime();
+  };
+  $("#soundTest").onclick = () => notify([{ hash: "test", author: "Tes", msg: "Ini contoh notifikasi commit baru" }], true);
+}
+setupSoundUI();
+
+function notify(fresh, test = false) {
+  if (!test) { unread += fresh.length; document.title = `(${unread}) ${baseTitle}`; }
+  chime();
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.innerHTML = `<b>🔔 ${fresh.length} commit baru</b>
+    ${fresh.slice(0, 4).map((c) => `<p><span>${esc(c.author)}</span> ${esc(c.msg)}</p>`).join("")}
+    ${fresh.length > 4 ? `<p class="more">+${fresh.length - 4} lainnya</p>` : ""}
+    <a href="#timeline">Lihat timeline →</a>`;
+  t.onclick = () => t.remove();
+  $("#toasts").prepend(t);
+  setTimeout(() => t.classList.add("out"), 15000);
+  setTimeout(() => t.remove(), 15600);
+}
+window.addEventListener("focus", () => { unread = 0; document.title = baseTitle; });
+
+
+// ---------------------------------------------------------------------------
+// LIVE: poll the GitHub API directly from the browser.
+// data.js is only the starting snapshot (and the source of the Luau line count).
+// ---------------------------------------------------------------------------
+const OWNER_REPO = "Aldebaran-Alif/game-rolnuk";
+const API = "https://api.github.com/repos/" + OWNER_REPO;
+const STATE = structuredClone(window.REPO_DATA);
+const live = { token: localStorage.getItem("rolnuk.token") || "", remaining: null, reset: 0, lastOk: 0, lastErr: "", timer: 0, busy: false };
+
+function mergeCommits(list) {
+  const known = new Set(STATE.commits.map((c) => c.hash));
+  const fresh = list.filter((c) => !known.has(c.hash));
+  if (!fresh.length) return [];
+  STATE.commits = [...fresh, ...STATE.commits].sort((a, b) => (b.ts || b.date + "T00:00").localeCompare(a.ts || a.date + "T00:00"));
+  const notSeen = fresh.filter((c) => !seen.has(c.hash));
+  notSeen.forEach((c) => { seen.add(c.hash); isNew.add(c.hash); });
+  return notSeen;
+}
+
+async function gh(path) {
+  const headers = { Accept: "application/vnd.github+json" };
+  if (live.token) headers.Authorization = "Bearer " + live.token;
+  // cache:"no-cache" makes the browser revalidate with its stored ETag (cheap 304s).
+  const r = await fetch(API + path, { headers, cache: "no-cache" });
+  const rem = r.headers.get("x-ratelimit-remaining");
+  if (rem !== null) { live.remaining = +rem; live.reset = +r.headers.get("x-ratelimit-reset") * 1000; }
+  if (!r.ok) throw new Error(r.status === 403 || r.status === 429 ? "kuota API habis" : r.status === 401 ? "token salah" : "GitHub " + r.status);
+  return r.json();
+}
+
+const toCommit = (c) => ({
+  hash: c.sha.slice(0, 7),
+  date: c.commit.author.date.slice(0, 10),
+  ts: c.commit.author.date,
+  author: c.commit.author.name,
+  msg: c.commit.message.split("\n")[0],
+  add: c.stats ? c.stats.additions : 0,
+  del: c.stats ? c.stats.deletions : 0,
+});
+
+async function syncLive() {
+  if (live.busy) return;
+  live.busy = true;
+  try {
+    const branches = await gh("/branches?per_page=100");
+    const names = branches.map((b) => b.name);
+    const known = new Set(STATE.commits.map((c) => c.hash));
+    const changed = branches.filter((b) => !known.has(b.commit.sha.slice(0, 7)));
+    const branchesChanged = names.join() !== STATE.branches.join();
+    let fresh = [];
+
+    for (const b of changed) {
+      const list = (await gh(`/commits?sha=${encodeURIComponent(b.name)}&per_page=50`)).map(toCommit);
+      // Line stats need one call per commit: only fetch for a handful of brand-new commits.
+      const unknown = list.filter((c) => !known.has(c.hash)).slice(0, 5);
+      for (const c of unknown) {
+        try { const full = await gh("/commits/" + c.hash); c.add = full.stats.additions; c.del = full.stats.deletions; } catch {}
+      }
+      fresh = fresh.concat(mergeCommits(list));
+      list.forEach((c) => known.add(c.hash));
+    }
+
+    if (changed.length || branchesChanged) {
+      const pending = {};
+      for (const name of names.filter((n) => n !== "main")) {
+        const cmp = await gh(`/compare/main...${encodeURIComponent(name)}`);
+        if (cmp.ahead_by > 0) {
+          mergeCommits(cmp.commits.map(toCommit));
+          pending[name] = cmp.commits.map((c) => c.sha.slice(0, 7)).reverse();
+        }
+      }
+      STATE.pending = pending;
+      STATE.branches = names;
+    }
+
+    live.lastOk = Date.now();
+    live.lastErr = "";
+    if (changed.length || branchesChanged) {
+      STATE.generated = "live " + new Date().toLocaleTimeString("id-ID");
+      render(STATE);
+    }
+    if (fresh.length) notify(fresh);
+  } catch (e) {
+    live.lastErr = e.message;
+  } finally {
+    live.busy = false;
+    paintLive();
+    scheduleNext();
+  }
+}
+
+// Without a token GitHub allows 60 requests/hour, with a token 5000/hour.
+function scheduleNext() {
+  clearTimeout(live.timer);
+  let ms = live.token ? 15000 : 90000;
+  if (document.hidden) ms *= 2;
+  if (live.remaining !== null && live.remaining < 5) ms = Math.max(ms, live.reset - Date.now() + 2000);
+  live.timer = setTimeout(syncLive, ms);
+}
+
+function paintLive() {
+  const el = $("#liveBadge");
+  const ago = live.lastOk ? Math.round((Date.now() - live.lastOk) / 1000) : null;
+  el.className = "live " + (live.lastErr ? "err" : live.lastOk ? "ok" : "");
+  el.querySelector("b").textContent = live.lastErr ? "OFFLINE" : "LIVE";
+  el.querySelector("small").textContent = live.lastErr
+    ? live.lastErr
+    : ago === null ? "menghubungkan…" : `cek ${ago} dtk lalu${live.remaining !== null ? " · kuota " + live.remaining : ""}`;
+}
+setInterval(paintLive, 1000);
+
+$("#liveBadge").onclick = () => syncLive();
+$("#liveToken").onclick = () => {
+  const t = prompt(
+    "Token GitHub (opsional) supaya cek tiap 15 detik, bukan 90 detik.\n" +
+    "Buat di github.com/settings/tokens → Fine-grained, akses 'Public repositories (read-only)'.\n" +
+    "Disimpan hanya di browser ini. Kosongkan untuk menghapus.", live.token);
+  if (t === null) return;
+  live.token = t.trim();
+  live.token ? localStorage.setItem("rolnuk.token", live.token) : localStorage.removeItem("rolnuk.token");
+  syncLive();
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncLive(); });
+
+render(STATE);
+syncLive();

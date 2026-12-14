@@ -1,0 +1,70 @@
+# Regenerate data.js from the game-rolnuk git repo.
+# Usage: powershell -ExecutionPolicy Bypass -File update-data.ps1 [-Repo path]
+param([string]$Repo = "$PSScriptRoot\..\game-rolnuk")
+
+Push-Location $Repo
+git fetch --all --prune --quiet 2>$null
+git pull --quiet 2>$null
+
+$commits = @()
+$raw = git log --all --date=short --pretty=format:"@@%h|%ad|%an|%s" --shortstat
+$cur = $null
+foreach ($line in $raw) {
+  if ($line.StartsWith("@@")) {
+    if ($cur) { $commits += $cur }
+    $p = $line.Substring(2).Split("|", 4)
+    $cur = [ordered]@{ hash = $p[0]; date = $p[1]; author = $p[2]; msg = $p[3]; add = 0; del = 0 }
+  } elseif ($cur -and $line -match "changed") {
+    if ($line -match "(\d+) insertion") { $cur.add = [int]$matches[1] }
+    if ($line -match "(\d+) deletion") { $cur.del = [int]$matches[1] }
+  }
+}
+if ($cur) { $commits += $cur }
+
+$files = Get-ChildItem src -Recurse -File -Filter *.luau
+$loc = ($files | ForEach-Object { (Get-Content $_.FullName | Measure-Object -Line).Lines } | Measure-Object -Sum).Sum
+$branches = git branch -r | Where-Object { $_ -notmatch "HEAD" } | ForEach-Object { $_.Trim().Replace("origin/", "") }
+
+# Commits on feature branches that are not merged into main yet = work in progress
+$pending = [ordered]@{}
+foreach ($b in $branches) {
+  if ($b -eq "main") { continue }
+  $h = @(git log "origin/main..origin/$b" --pretty=format:"%h")
+  if ($h.Count -gt 0 -and $h[0]) { $pending[$b] = $h }
+}
+
+$data = [ordered]@{
+  generated = (Get-Date -Format "yyyy-MM-dd HH:mm")
+  repo      = "https://github.com/Aldebaran-Alif/game-rolnuk"
+  luauFiles = $files.Count
+  loc       = $loc
+  branches  = @($branches)
+  pending   = $pending
+  commits   = $commits
+}
+Pop-Location
+
+# Desktop notification for commits we have not seen before
+$dataFile = "$PSScriptRoot\data.js"
+$oldHashes = @()
+if (Test-Path $dataFile) {
+  $oldHashes = [regex]::Matches((Get-Content $dataFile -Raw), '"hash":\s*"(\w+)"') | ForEach-Object { $_.Groups[1].Value }
+}
+$fresh = @($commits | Where-Object { $oldHashes.Count -gt 0 -and $oldHashes -notcontains $_.hash })
+if ($fresh.Count -gt 0) {
+  try {
+    [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+    [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
+    $sec = [System.Security.SecurityElement]
+    $title = $sec::Escape("Rolnuk: $($fresh.Count) commit baru")
+    $body = $sec::Escape((($fresh | Select-Object -First 3 | ForEach-Object { "$($_.author): $($_.msg)" }) -join "`n"))
+    $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
+    $xml.LoadXml("<toast launch=`"file:///$($PSScriptRoot.Replace('\','/'))/index.html`" activationType=`"protocol`"><visual><binding template=`"ToastGeneric`"><text>$title</text><text>$body</text></binding></visual><audio src=`"ms-winsoundevent:Notification.Default`"/></toast>")
+    $appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+    [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show([Windows.UI.Notifications.ToastNotification]::new($xml))
+  } catch { Write-Host "Toast gagal: $($_.Exception.Message)" }
+}
+
+"window.REPO_DATA = " + ($data | ConvertTo-Json -Depth 5) + ";" |
+  Set-Content -Encoding UTF8 $dataFile
+Write-Host "data.js updated: $($commits.Count) commits ($($fresh.Count) baru), $loc lines of Luau."

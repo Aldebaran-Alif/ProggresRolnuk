@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rolnuk · Jurnal Progres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,800;1,500&family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain"></div>
+<div id="toasts"></div>
+<div class="soundbar" title="Suara notifikasi commit baru">
+  <button id="soundBtn" aria-label="Nyalakan/matikan suara">🔔</button>
+  <select id="soundSel" aria-label="Pilih suara"></select>
+  <button id="soundTest">Tes</button>
+</div>
+
+<header class="hero">
+  <p class="eyebrow">Roblox Action-RPG · Rojo + Luau</p>
+  <h1>Rolnuk</h1>
+  <p class="tagline">Jurnal progres: apa yang <em>sedang</em> dikerjakan dan apa yang <em>sudah</em> jadi.</p>
+  <div class="stats" id="stats"></div>
+  <p class="meta" id="meta"></p>
+</header>
+
+<nav class="tabs">
+  <a href="#now">Sedang dikerjakan</a>
+  <a href="#done">Sudah selesai</a>
+  <a href="#next">Rencana</a>
+  <a href="#activity">Aktivitas</a>
+  <a href="#timeline">Timeline</a>
+  <button id="liveBadge" class="live" title="Klik untuk cek sekarang"><i></i><b>LIVE</b><small>menghubungkan…</small></button>
+  <button id="liveToken" class="tokenBtn" title="Atur token GitHub">⚙</button>
+</nav>
+
+<main>
+  <section id="now">
+    <h2><span class="num">I</span> Sedang dikerjakan</h2>
+    <p class="lede">Commit di branch fitur yang <strong>belum di-merge</strong> ke <code>main</code>.</p>
+    <div id="pending"></div>
+  </section>
+
+  <section id="done">
+    <h2><span class="num">II</span> Sudah selesai</h2>
+    <p class="lede">Yang sudah masuk <code>main</code>, dikelompokkan per sistem (diringkas dari kode dan commit).</p>
+    <div class="grid" id="doneGrid"></div>
+  </section>
+
+  <section id="next">
+    <h2><span class="num">III</span> Rencana berikutnya</h2>
+    <p class="lede">Diambil dari kode: placeholder, <code>plannedEnemies</code>, dan fitur yang sengaja dimatikan.</p>
+    <ol class="roadmap" id="roadmap"></ol>
+  </section>
+
+  <section id="activity">
+    <h2><span class="num">IV</span> Aktivitas</h2>
+    <div class="activity">
+      <div class="panel"><h3>Commit per hari</h3><div class="bars" id="bars"></div></div>
+      <div class="panel"><h3>Kontributor</h3><div id="authors"></div></div>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <h2><span class="num">V</span> Timeline commit</h2>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Cari commit… (mis. Mountain, parry)">
+      <select id="fAuthor"><option value="">Semua kontributor</option></select>
+      <select id="fTag"><option value="">Semua kategori</option></select>
+    </div>
+    <div id="log"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Data dari <a id="repoLink" target="_blank" rel="noopener">GitHub</a>. Perbarui dengan menjalankan <code>update-data.ps1</code>.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
