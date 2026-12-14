@@ -28,6 +28,7 @@
 <nav class="tabs">
   <a href="#now">Sedang dikerjakan</a>
   <a href="#done">Sudah selesai</a>
+  <a href="#media">Media</a>
   <a href="#next">Rencana</a>
   <a href="#activity">Aktivitas</a>
   <a href="#timeline">Timeline</a>
@@ -48,14 +49,31 @@
     <div class="grid" id="doneGrid"></div>
   </section>
 
+  <section id="media">
+    <h2><span class="num">III</span> Media &amp; Aset</h2>
+    <p class="lede">Semua gambar (UI, VFX, screenshot) yang ada di repo GitHub <code>game-rolnuk</code>, termasuk aset baru yang belum di-merge.</p>
+    <div class="media-bar">
+      <div class="media-cats" id="mediaCats"></div>
+      <div class="media-tools">
+        <input id="mediaSearch" type="search" placeholder="Cari gambar…">
+        <div class="bg-switch" title="Ganti latar preview (agar tinta hitam/putih terlihat jelas)">
+          <button data-bg="checker" class="on">Kotak</button>
+          <button data-bg="dark">Gelap</button>
+          <button data-bg="paper">Terang</button>
+        </div>
+      </div>
+    </div>
+    <div class="media-grid bg-checker" id="mediaGrid"></div>
+  </section>
+
   <section id="next">
-    <h2><span class="num">III</span> Rencana berikutnya</h2>
+    <h2><span class="num">IV</span> Rencana berikutnya</h2>
     <p class="lede">Diambil dari kode: placeholder, <code>plannedEnemies</code>, dan fitur yang sengaja dimatikan.</p>
     <ol class="roadmap" id="roadmap"></ol>
   </section>
 
   <section id="activity">
-    <h2><span class="num">IV</span> Aktivitas</h2>
+    <h2><span class="num">V</span> Aktivitas</h2>
     <div class="activity">
       <div class="panel"><h3>Commit per hari</h3><div class="bars" id="bars"></div></div>
       <div class="panel"><h3>Kontributor</h3><div id="authors"></div></div>
@@ -63,7 +81,7 @@
   </section>
 
   <section id="timeline">
-    <h2><span class="num">V</span> Timeline commit</h2>
+    <h2><span class="num">VI</span> Timeline commit</h2>
     <div class="filters">
       <input id="q" type="search" placeholder="Cari commit… (mis. Mountain, parry)">
       <select id="fAuthor"><option value="">Semua kontributor</option></select>
@@ -76,6 +94,19 @@
 <footer>
   <p>Data dari <a id="repoLink" target="_blank" rel="noopener">GitHub</a>. Perbarui dengan menjalankan <code>update-data.ps1</code>.</p>
 </footer>
+
+<div id="lightbox" class="lightbox" hidden>
+  <div class="lb-box">
+    <button class="lb-close" id="lbClose" aria-label="Tutup">✕</button>
+    <div class="lb-stage bg-checker" id="lbStage"><img id="lbImg" alt=""></div>
+    <div class="lb-info">
+      <div><b id="lbName"></b><small id="lbPath"></small></div>
+      <div class="lb-actions">
+        <a id="lbLink" target="_blank" rel="noopener">Buka di GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script src="data.js"></script>
 <script src="app.js"></script>

@@ -80,6 +80,52 @@ h3 { font: 800 22px var(--serif); margin: 0 0 12px; }
 .card li { margin: 3px 0; }
 .card li::marker { content: "✓  "; color: var(--moss); }
 
+/* media gallery */
+.media-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+.media-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.media-cats button, .bg-switch button {
+  font: 600 12px var(--mono); background: var(--ink-2); color: var(--paper-dim);
+  border: 1px solid var(--line); padding: 6px 12px; cursor: pointer; border-radius: 99px;
+}
+.media-cats button.on, .media-cats button:hover, .bg-switch button.on { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.media-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.media-tools input { font: 13px var(--mono); background: var(--ink-2); color: var(--paper); border: 1px solid var(--line); padding: 7px 10px; width: 180px; }
+.bg-switch { display: flex; gap: 4px; }
+.bg-switch button { border-radius: 4px; padding: 5px 9px; font-size: 11px; }
+
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
+.mcard { background: var(--ink-2); border: 1px solid var(--line); cursor: pointer; transition: transform .2s, border-color .2s; overflow: hidden; display: flex; flex-direction: column; }
+.mcard:hover { transform: translateY(-3px); border-color: var(--gold); }
+.mcard .thumb { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; padding: 14px; overflow: hidden; }
+.mcard .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.mcard .wip-tag { position: absolute; top: 8px; right: 8px; font: 600 10px var(--mono); background: var(--ember); color: var(--ink); padding: 2px 6px; border-radius: 2px; }
+.mcard .meta-m { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.mcard .meta-m b { font: 600 12px var(--mono); color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mcard .meta-m span { font: 11px var(--mono); color: var(--paper-dim); }
+
+.bg-checker .thumb, .lb-stage.bg-checker {
+  background-color: #2b2621;
+  background-image: linear-gradient(45deg, #3c362f 25%, transparent 25%, transparent 75%, #3c362f 75%),
+                    linear-gradient(45deg, #3c362f 25%, transparent 25%, transparent 75%, #3c362f 75%);
+  background-size: 20px 20px; background-position: 0 0, 10px 10px;
+}
+.bg-dark .thumb, .lb-stage.bg-dark { background: #0c0a08; }
+.bg-paper .thumb, .lb-stage.bg-paper { background: #ebe1cc; }
+
+/* lightbox */
+.lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(12,10,8,.88); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.lightbox[hidden] { display: none; }
+.lb-box { position: relative; width: min(860px, 100%); background: var(--ink-2); border: 1px solid var(--gold); box-shadow: 0 24px 60px rgba(0,0,0,.7); }
+.lb-close { position: absolute; top: 10px; right: 10px; z-index: 2; width: 34px; height: 34px; border: 1px solid var(--line); background: var(--ink); color: var(--paper); font: 600 16px var(--mono); cursor: pointer; }
+.lb-close:hover { background: var(--ember); color: var(--ink); }
+.lb-stage { height: min(65vh, 520px); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.lb-info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--line); }
+.lb-info b { display: block; font: 600 15px var(--mono); color: var(--paper); }
+.lb-info small { font: 12px var(--mono); color: var(--paper-dim); }
+.lb-actions a { font: 600 12px var(--mono); padding: 6px 12px; border: 1px solid var(--gold); text-decoration: none; }
+.lb-actions a:hover { background: var(--gold); color: var(--ink); }
+
 /* roadmap */
 .roadmap { list-style: none; padding: 0; margin: 0; counter-reset: r; }
 .roadmap li { counter-increment: r; display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 18px 0; border-bottom: 1px solid var(--line); }

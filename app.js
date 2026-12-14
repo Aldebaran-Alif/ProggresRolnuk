@@ -129,6 +129,9 @@ $("#doneGrid").innerHTML = DONE.map((d) => `<article class="card">
   <div class="icon">${d.icon}</div><h3>${d.title}</h3>
   <ul>${d.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></article>`).join("");
 
+// Media gallery
+renderMedia(D);
+
 // Roadmap
 $("#roadmap").innerHTML = ROADMAP.map(([t, s]) => `<li><div><b>${esc(t)}</b><span>${esc(s)}</span></div></li>`).join("");
 
@@ -238,6 +241,105 @@ window.addEventListener("focus", () => { unread = 0; document.title = baseTitle;
 
 
 // ---------------------------------------------------------------------------
+// Media gallery (loaded live from raw.githubusercontent.com)
+// ---------------------------------------------------------------------------
+const IMG_RE = /\.(png|jpe?g|webp|gif|svg)$/i;
+const mediaUI = { cat: "Semua", bg: "checker" };
+
+function mediaCat(path) {
+  const parts = path.split("/");
+  if (parts.length >= 2 && parts[0] === "assets") return parts[1].toUpperCase();
+  return parts.length >= 2 ? parts[0].toUpperCase() : "LAINNYA";
+}
+
+function rawUrl(m) {
+  return `https://raw.githubusercontent.com/${OWNER_REPO}/${encodeURIComponent(m.branch)}/${m.path}`;
+}
+
+function renderMedia(D) {
+  const items = D.media || [];
+  const counts = { Semua: items.length };
+  let wipCount = 0;
+  items.forEach((m) => {
+    const c = mediaCat(m.path);
+    counts[c] = (counts[c] || 0) + 1;
+    if (m.wip) wipCount++;
+  });
+  if (wipCount) counts["WIP"] = wipCount;
+
+  $("#mediaCats").innerHTML = Object.entries(counts)
+    .map(([k, n]) => `<button data-cat="${esc(k)}" class="${mediaUI.cat === k ? "on" : ""}">${esc(k)} (${n})</button>`)
+    .join("");
+  $("#mediaCats").querySelectorAll("button").forEach((b) => {
+    b.onclick = () => { mediaUI.cat = b.dataset.cat; renderMedia(D); };
+  });
+
+  const q = ($("#mediaSearch").value || "").toLowerCase();
+  const filtered = items.filter((m) => {
+    if (mediaUI.cat === "WIP" && !m.wip) return false;
+    if (mediaUI.cat !== "Semua" && mediaUI.cat !== "WIP" && mediaCat(m.path) !== mediaUI.cat) return false;
+    return !q || m.path.toLowerCase().includes(q);
+  });
+
+  $("#mediaGrid").innerHTML = filtered.map((m) => {
+    const name = m.path.split("/").pop();
+    const url = rawUrl(m);
+    return `<article class="mcard" data-path="${esc(m.path)}" data-branch="${esc(m.branch)}">
+      <div class="thumb">
+        <img loading="lazy" src="${url}" alt="${esc(name)}">
+        ${m.wip ? `<span class="wip-tag">WIP</span>` : ""}
+      </div>
+      <div class="meta-m">
+        <b title="${esc(name)}">${esc(name)}</b>
+        <span>${esc(mediaCat(m.path))} · ${esc(m.branch)}</span>
+      </div>
+    </article>`;
+  }).join("") || `<p class="empty">Tidak ada gambar yang cocok.</p>`;
+
+  $("#mediaGrid").querySelectorAll(".mcard").forEach((card) => {
+    card.onclick = () => {
+      const m = items.find((x) => x.path === card.dataset.path && x.branch === card.dataset.branch);
+      if (!m) return;
+      $("#lbImg").src = rawUrl(m);
+      $("#lbName").textContent = m.path.split("/").pop();
+      $("#lbPath").textContent = `${m.path}  ·  branch ${m.branch}${m.wip ? " (belum merge)" : ""}`;
+      $("#lbLink").href = `${D.repo}/blob/${encodeURIComponent(m.branch)}/${m.path}`;
+      $("#lightbox").hidden = false;
+    };
+  });
+}
+
+$("#mediaSearch").oninput = () => renderMedia(STATE);
+document.querySelectorAll(".bg-switch button").forEach((b) => {
+  b.onclick = () => {
+    mediaUI.bg = b.dataset.bg;
+    document.querySelectorAll(".bg-switch button").forEach((x) => x.classList.toggle("on", x === b));
+    $("#mediaGrid").className = "media-grid bg-" + mediaUI.bg;
+    $("#lbStage").className = "lb-stage bg-" + mediaUI.bg;
+  };
+});
+$("#lbClose").onclick = () => ($("#lightbox").hidden = true);
+$("#lightbox").onclick = (e) => { if (e.target.id === "lightbox") $("#lightbox").hidden = true; };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#lightbox").hidden = true; });
+
+async function syncMedia(pendingBranches) {
+  const map = new Map();
+  const scan = async (branch, wip) => {
+    const t = await gh(`/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+    (t.tree || []).forEach((n) => {
+      if (n.type === "blob" && IMG_RE.test(n.path) && !map.has(n.path)) {
+        map.set(n.path, { path: n.path, branch, wip });
+      }
+    });
+  };
+  try {
+    await scan("main", false);
+    for (const b of pendingBranches) await scan(b, true);
+    STATE.media = [...map.values()];
+  } catch {}
+}
+
+// ---------------------------------------------------------------------------
 // LIVE: poll the GitHub API directly from the browser.
 // data.js is only the starting snapshot (and the source of the Luau line count).
 // ---------------------------------------------------------------------------
@@ -310,6 +412,7 @@ async function syncLive() {
       }
       STATE.pending = pending;
       STATE.branches = names;
+      await syncMedia(Object.keys(pending));
     }
 
     live.lastOk = Date.now();

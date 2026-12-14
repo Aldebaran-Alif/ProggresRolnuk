@@ -1,5 +1,5 @@
 ﻿window.REPO_DATA = {
-    "generated":  "2026-12-14 17:03",
+    "generated":  "2026-12-14 17:11",
     "repo":  "https://github.com/Aldebaran-Alif/game-rolnuk",
     "luauFiles":  60,
     "loc":  38996,
@@ -37,6 +37,168 @@
                                                    "7131f5b"
                                                ]
                 },
+    "media":  [
+                  {
+                      "path":  "assets/ui/bar_filigree_left.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/bar_filigree_right.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/brush_search_ribbon.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/dialogue_banner_ink.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/icon_doodle_bag.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/icon_doodle_book.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/icon_doodle_gear.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/icon_doodle_help.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/icon_doodle_map.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/ink_cloud_panel.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/ink_filigree_swirls.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/ink_splatter_accent.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/keybind_brush_fade.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/sketch_close_x.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/sketch_divider_line.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/tooltip_ink_card.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/wobbly_border_9slice.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/wobbly_fill_9slice.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/vfx_block_shield.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/vfx_cloud_puff.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/vfx_glint_star.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/vfx_ground_crack.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/vfx_parry_starburst.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/vfx_shockwave_ring.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/vfx_slash_crescent.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/vfx_spark_fleck.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/vfx_wind_streak.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/vfx_wind_swirl_ring.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/bar_sketch_bg.png",
+                      "branch":  "fitur-handdrawn-ink-ui",
+                      "wip":  true
+                  },
+                  {
+                      "path":  "assets/ui/bar_sketch_frame.png",
+                      "branch":  "fitur-handdrawn-ink-ui",
+                      "wip":  true
+                  },
+                  {
+                      "path":  "assets/ui/hotbar_slot_border.png",
+                      "branch":  "fitur-handdrawn-ink-ui",
+                      "wip":  true
+                  },
+                  {
+                      "path":  "assets/ui/hotbar_slot_fill.png",
+                      "branch":  "fitur-handdrawn-ink-ui",
+                      "wip":  true
+                  }
+              ],
     "commits":  [
                     {
                         "hash":  "d97f887",

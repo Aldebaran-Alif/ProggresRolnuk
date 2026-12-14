@@ -33,6 +33,20 @@ foreach ($b in $branches) {
   if ($h.Count -gt 0 -and $h[0]) { $pending[$b] = $h }
 }
 
+# Media files (.png/.jpg/.webp/.gif/.svg) across main and unmerged branches
+$mediaMap = [ordered]@{}
+$imgRe = '\.(png|jpe?g|webp|gif|svg)$'
+foreach ($p in (git ls-tree -r --name-only origin/main | Where-Object { $_ -match $imgRe })) {
+  $mediaMap[$p] = [ordered]@{ path = $p; branch = "main"; wip = $false }
+}
+foreach ($b in $pending.Keys) {
+  foreach ($p in (git ls-tree -r --name-only "origin/$b" | Where-Object { $_ -match $imgRe })) {
+    if (-not $mediaMap.Contains($p)) {
+      $mediaMap[$p] = [ordered]@{ path = $p; branch = $b; wip = $true }
+    }
+  }
+}
+
 $data = [ordered]@{
   generated = (Get-Date -Format "yyyy-MM-dd HH:mm")
   repo      = "https://github.com/Aldebaran-Alif/game-rolnuk"
@@ -40,6 +54,7 @@ $data = [ordered]@{
   loc       = $loc
   branches  = @($branches)
   pending   = $pending
+  media     = @($mediaMap.Values)
   commits   = $commits
 }
 Pop-Location
