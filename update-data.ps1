@@ -47,6 +47,36 @@ foreach ($b in $pending.Keys) {
   }
 }
 
+# Prompt timeline entries from prompt-timeline.jsonl across main and unmerged branches
+$promptMap = [ordered]@{}
+function Add-PromptsFromRef([string]$ref, [string]$branchName, [bool]$isWip) {
+  $content = git show "${ref}:prompt-timeline.jsonl" 2>$null
+  if ($LASTEXITCODE -ne 0 -or -not $content) { return }
+  foreach ($line in $content) {
+    $t = $line.Trim()
+    if (-not $t) { continue }
+    try {
+      $obj = $t | ConvertFrom-Json
+      $key = "$($obj.ts)|$($obj.prompt)"
+      if (-not $promptMap.Contains($key)) {
+        $promptMap[$key] = [ordered]@{
+          ts      = [string]$obj.ts
+          date    = if ($obj.ts -and $obj.ts.Length -ge 10) { $obj.ts.Substring(0, 10) } else { "" }
+          author  = [string]$obj.author
+          branch  = if ($obj.branch) { [string]$obj.branch } else { $branchName }
+          prompt  = [string]$obj.prompt
+          summary = [string]$obj.summary
+          tags    = @($obj.tags)
+          wip     = $isWip
+        }
+      }
+    } catch {}
+  }
+}
+Add-PromptsFromRef "origin/main" "main" $false
+foreach ($b in $pending.Keys) { Add-PromptsFromRef "origin/$b" $b $true }
+$prompts = @($promptMap.Values | Sort-Object -Property ts -Descending)
+
 $data = [ordered]@{
   generated = (Get-Date -Format "yyyy-MM-dd HH:mm")
   repo      = "https://github.com/Aldebaran-Alif/game-rolnuk"
@@ -55,6 +85,7 @@ $data = [ordered]@{
   branches  = @($branches)
   pending   = $pending
   media     = @($mediaMap.Values)
+  prompts   = $prompts
   commits   = $commits
 }
 Pop-Location

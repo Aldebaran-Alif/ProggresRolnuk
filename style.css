@@ -163,6 +163,17 @@ h3 { font: 800 22px var(--serif); margin: 0 0 12px; }
 .tag { color: var(--gold); }
 .ago { color: var(--paper); font-weight: 600; }
 
+/* prompt timeline */
+.pentry { background: var(--ink-2); border: 1px solid var(--line); border-left: 3px solid var(--gold); padding: 14px 18px; margin-bottom: 12px; }
+.pentry.wip { border-left-color: var(--ember); }
+.pentry .pquote { font: italic 500 17px/1.5 var(--serif); color: var(--paper); margin: 0 0 8px; overflow-wrap: anywhere; }
+.pentry .pquote::before { content: "“"; color: var(--gold); margin-right: 3px; }
+.pentry .pquote::after { content: "”"; color: var(--gold); margin-left: 3px; }
+.pentry .psum { font-size: 14px; color: #d9cdb3; margin: 0 0 10px; overflow-wrap: anywhere; }
+.pentry .psum b { color: var(--moss); font-family: var(--mono); font-size: 12px; margin-right: 6px; }
+.pentry .sub { font: 11px var(--mono); color: var(--paper-dim); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pentry .pbranch { background: #2c241b; padding: 1px 6px; border-radius: 3px; color: var(--paper-dim); }
+
 /* notifications (centered) */
 #toasts { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 150; display: flex; flex-direction: column; gap: 12px; width: min(420px, calc(100vw - 32px)); pointer-events: none; }
 .toast { pointer-events: auto; background: var(--paper); color: var(--ink); padding: 18px 20px; border-top: 5px solid var(--ember); border-left: none; box-shadow: 0 20px 60px rgba(0,0,0,.72), 0 0 0 1px rgba(224,180,76,.4); cursor: pointer; animation: popin .28s ease-out; transition: opacity .45s, transform .45s; }

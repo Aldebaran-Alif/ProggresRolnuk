@@ -168,6 +168,9 @@ $("#authors").innerHTML = perAuthor.map((p) => `<div class="author">
   <div><span>${esc(p.a)}</span><span>${p.n} commit · +${p.add.toLocaleString("id-ID")}</span></div>
   <div class="track"><i style="width:${(p.n / perAuthor[0].n) * 100}%"></i></div></div>`).join("");
 
+// Prompt Timeline
+renderPrompts(D);
+
 // Timeline
 const keepA = $("#fAuthor").value, keepT = $("#fTag").value;
 $("#fAuthor").innerHTML = `<option value="">Semua kontributor</option>` + authors.map((a) => `<option>${esc(a)}</option>`).join("");
@@ -199,6 +202,9 @@ renderLog();
 // New-commit notifications
 const seen = new Set(window.REPO_DATA.commits.map((c) => c.hash));
 const isNew = new Set();
+const promptKey = (p) => `${p.ts || ""}|${p.prompt || ""}`;
+const seenPrompts = new Set((window.REPO_DATA.prompts || []).map(promptKey));
+const isNewPrompt = new Set();
 const baseTitle = document.title;
 let unread = 0;
 
@@ -359,6 +365,100 @@ async function syncMedia(pendingBranches) {
 }
 
 // ---------------------------------------------------------------------------
+// Prompt Timeline (reads prompt-timeline.jsonl live from main & feature branches)
+// ---------------------------------------------------------------------------
+function renderPrompts(D) {
+  const list = D.prompts || [];
+  const pAuthors = [...new Set(list.map((p) => p.author).filter(Boolean))];
+  const pTags = [...new Set(list.flatMap((p) => p.tags || []).filter(Boolean))];
+  const keepA = $("#pAuthor").value, keepT = $("#pTag").value;
+  $("#pAuthor").innerHTML = `<option value="">Semua developer</option>` + pAuthors.map((a) => `<option>${esc(a)}</option>`).join("");
+  $("#pTag").innerHTML = `<option value="">Semua kategori</option>` + pTags.map((t) => `<option>${esc(t)}</option>`).join("");
+  $("#pAuthor").value = keepA; $("#pTag").value = keepT;
+
+  function paint() {
+    const q = ($("#pq").value || "").toLowerCase(), fa = $("#pAuthor").value, ft = $("#pTag").value;
+    const filtered = list.filter((p) =>
+      (!q || (p.prompt || "").toLowerCase().includes(q) || (p.summary || "").toLowerCase().includes(q)) &&
+      (!fa || p.author === fa) &&
+      (!ft || (p.tags || []).includes(ft)));
+    if (!filtered.length) {
+      $("#promptLog").innerHTML = `<p class="empty">${list.length ? "Tidak ada prompt yang cocok." : "Belum ada catatan prompt di prompt-timeline.jsonl."}</p>`;
+      return;
+    }
+    const groups = {};
+    filtered.forEach((p) => {
+      const d = p.date || (p.ts || "").slice(0, 10) || "Tanpa tanggal";
+      (groups[d] ||= []).push(p);
+    });
+    $("#promptLog").innerHTML = Object.entries(groups).map(([d, ps]) => `<div class="day"><time>${d.length === 10 ? fmtDate(d) : esc(d)}</time><div>
+      ${ps.map((p) => {
+        const key = promptKey(p);
+        return `<article class="pentry ${p.wip ? "wip" : ""}">
+          <p class="pquote">${esc(p.prompt || "")}</p>
+          ${p.summary ? `<p class="psum"><b>HASIL</b>${esc(p.summary)}</p>` : ""}
+          <div class="sub">
+            <span>${esc(p.author || "Unknown")}</span>
+            ${p.ts ? `<span class="ago" data-ts="${esc(p.ts)}" title="${esc(fmtExact(p))}">${timeAgo(p.ts)}</span>` : ""}
+            ${p.branch ? `<span class="pbranch">${esc(p.branch)}</span>` : ""}
+            ${(p.tags || []).map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}
+            ${p.wip ? `<span class="del">● belum merge</span>` : ""}
+            ${isNewPrompt.has(key) ? `<span class="new">BARU</span>` : ""}
+          </div>
+        </article>`;
+      }).join("")}
+    </div></div>`).join("");
+  }
+  ["#pq", "#pAuthor", "#pTag"].forEach((s) => ($(s).oninput = paint));
+  paint();
+}
+
+function decodeBase64Utf8(b64) {
+  const bin = atob(b64.replace(/\s/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+async function syncPrompts(pendingBranches) {
+  const map = new Map();
+  const loadBranch = async (branch, wip) => {
+    try {
+      const res = await gh(`/contents/prompt-timeline.jsonl?ref=${encodeURIComponent(branch)}`);
+      if (!res || !res.content) return;
+      const text = decodeBase64Utf8(res.content);
+      text.split(/\r?\n/).forEach((line) => {
+        const t = line.trim();
+        if (!t) return;
+        try {
+          const obj = JSON.parse(t);
+          const item = {
+            ts: String(obj.ts || ""),
+            date: String(obj.ts || "").slice(0, 10),
+            author: String(obj.author || ""),
+            branch: String(obj.branch || branch),
+            prompt: String(obj.prompt || ""),
+            summary: String(obj.summary || ""),
+            tags: Array.isArray(obj.tags) ? obj.tags.map(String) : [],
+            wip,
+          };
+          const key = promptKey(item);
+          if (!map.has(key)) map.set(key, item);
+        } catch {}
+      });
+    } catch {}
+  };
+  await loadBranch("main", false);
+  for (const b of pendingBranches) await loadBranch(b, true);
+  if (!map.size) return;
+  const list = [...map.values()].sort((a, b) => (b.ts || "").localeCompare(a.ts || ""));
+  list.forEach((p) => {
+    const k = promptKey(p);
+    if (!seenPrompts.has(k)) { seenPrompts.add(k); isNewPrompt.add(k); }
+  });
+  STATE.prompts = list;
+}
+
+// ---------------------------------------------------------------------------
 // LIVE: poll the GitHub API directly from the browser.
 // data.js is only the starting snapshot (and the source of the Luau line count).
 // ---------------------------------------------------------------------------
@@ -432,6 +532,9 @@ async function syncLive() {
       STATE.pending = pending;
       STATE.branches = names;
       await syncMedia(Object.keys(pending));
+      await syncPrompts(Object.keys(pending));
+    } else if (!STATE.prompts) {
+      await syncPrompts(Object.keys(STATE.pending || {}));
     }
 
     live.lastOk = Date.now();

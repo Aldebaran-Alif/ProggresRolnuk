@@ -1,8 +1,8 @@
 ﻿window.REPO_DATA = {
-    "generated":  "2026-12-14 17:30",
+    "generated":  "2026-12-14 20:45",
     "repo":  "https://github.com/Aldebaran-Alif/game-rolnuk",
-    "luauFiles":  60,
-    "loc":  38996,
+    "luauFiles":  69,
+    "loc":  47596,
     "branches":  [
                      "fitur-anim-consume",
                      "fitur-character-customizer",
@@ -15,26 +15,9 @@
                  ],
     "pending":  {
                     "fitur-handdrawn-ink-ui":  [
-                                                   "d97f887",
-                                                   "a0cdaaa",
-                                                   "f98577e",
-                                                   "bf21dc6",
-                                                   "3c46552",
-                                                   "db420bc",
-                                                   "3e20eec",
-                                                   "228af48",
-                                                   "5f7933f",
-                                                   "023743e",
-                                                   "97a27ce",
-                                                   "ab975e5",
-                                                   "e323912",
-                                                   "795dce6",
-                                                   "0c6ff12",
-                                                   "ffc8116",
-                                                   "6a2ecaa",
-                                                   "e935de5",
-                                                   "f282ca8",
-                                                   "7131f5b"
+                                                   "1a3c1a2",
+                                                   "ccaf6fb",
+                                                   "67f2060"
                                                ]
                 },
     "media":  [
@@ -49,12 +32,32 @@
                       "wip":  false
                   },
                   {
+                      "path":  "assets/ui/bar_sketch_bg.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/bar_sketch_frame.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
                       "path":  "assets/ui/brush_search_ribbon.png",
                       "branch":  "main",
                       "wip":  false
                   },
                   {
                       "path":  "assets/ui/dialogue_banner_ink.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/hotbar_slot_border.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/ui/hotbar_slot_fill.png",
                       "branch":  "main",
                       "wip":  false
                   },
@@ -177,29 +180,86 @@
                       "path":  "assets/vfx/vfx_wind_swirl_ring.png",
                       "branch":  "main",
                       "wip":  false
-                  },
-                  {
-                      "path":  "assets/ui/bar_sketch_bg.png",
-                      "branch":  "fitur-handdrawn-ink-ui",
-                      "wip":  true
-                  },
-                  {
-                      "path":  "assets/ui/bar_sketch_frame.png",
-                      "branch":  "fitur-handdrawn-ink-ui",
-                      "wip":  true
-                  },
-                  {
-                      "path":  "assets/ui/hotbar_slot_border.png",
-                      "branch":  "fitur-handdrawn-ink-ui",
-                      "wip":  true
-                  },
-                  {
-                      "path":  "assets/ui/hotbar_slot_fill.png",
-                      "branch":  "fitur-handdrawn-ink-ui",
-                      "wip":  true
                   }
               ],
+    "prompts":  [
+                    {
+                        "ts":  "2026-12-14T20:44:00+07:00",
+                        "date":  "2026-12-14",
+                        "author":  "Aldebaran",
+                        "branch":  "main",
+                        "prompt":  "buat kan timeline prompt jadi update agent.md nya github biar ai temen saya notice stiap prompt kesimpen di bagian fitur timeline prompt",
+                        "summary":  "Aktifkan pencatatan Timeline Prompt otomatis di AGENTS.md, inisialisasi prompt-timeline.jsonl, dan tambah merge=union di .gitattributes",
+                        "tags":  [
+                                     "Tooling"
+                                 ],
+                        "wip":  false
+                    }
+                ],
     "commits":  [
+                    {
+                        "hash":  "8e1ae4d",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T20:44:48+07:00",
+                        "author":  "Aldeganteng",
+                        "msg":  "docs(agents): enforce prompt-timeline.jsonl logging for Timeline Prompt",
+                        "add":  22,
+                        "del":  0
+                    },
+                    {
+                        "hash":  "1a3c1a2",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T20:25:29+07:00",
+                        "author":  "Elang",
+                        "msg":  "feat(world): replace Prairie trees, saplings, and bushes with ReplicatedStorage.Pepohonan models and expand natural groves",
+                        "add":  416,
+                        "del":  372
+                    },
+                    {
+                        "hash":  "ccaf6fb",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T19:56:16+07:00",
+                        "author":  "Elang",
+                        "msg":  "feat(world): R6-matched matte stylized trees \u0026 saplings, varied Prairie surface patches, and interactive Berry \u0026 Mossbud ambush bushes",
+                        "add":  1635,
+                        "del":  489
+                    },
+                    {
+                        "hash":  "67f2060",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T19:24:16+07:00",
+                        "author":  "Elang",
+                        "msg":  "feat(world): modernize \u0026 expand The Prairie with smooth wind-swept grass terrain, open sea horizons, and stylized non-blocky tree groves",
+                        "add":  885,
+                        "del":  359
+                    },
+                    {
+                        "hash":  "b67a6bf",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T18:04:28+07:00",
+                        "author":  "Aldeganteng",
+                        "msg":  "feat(admin): add server-authoritative Pilgrammed Ink Admin Panel for testing",
+                        "add":  1169,
+                        "del":  1
+                    },
+                    {
+                        "hash":  "fd31201",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T18:04:27+07:00",
+                        "author":  "Aldeganteng",
+                        "msg":  "Merge remote-tracking branch \u0027origin/fitur-handdrawn-ink-ui\u0027",
+                        "add":  0,
+                        "del":  0
+                    },
+                    {
+                        "hash":  "99aac29",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T17:49:58+07:00",
+                        "author":  "Aldebaran",
+                        "msg":  "Fix typo in merge conflict handling instructions",
+                        "add":  1,
+                        "del":  1
+                    },
                     {
                         "hash":  "d97f887",
                         "date":  "2026-12-14",
