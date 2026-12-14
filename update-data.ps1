@@ -7,13 +7,13 @@ git fetch --all --prune --quiet 2>$null
 git pull --quiet 2>$null
 
 $commits = @()
-$raw = git log --all --date=short --pretty=format:"@@%h|%ad|%an|%s" --shortstat
+$raw = git log --all --date=short --pretty=format:"@@%h|%ad|%aI|%an|%s" --shortstat
 $cur = $null
 foreach ($line in $raw) {
   if ($line.StartsWith("@@")) {
     if ($cur) { $commits += $cur }
-    $p = $line.Substring(2).Split("|", 4)
-    $cur = [ordered]@{ hash = $p[0]; date = $p[1]; author = $p[2]; msg = $p[3]; add = 0; del = 0 }
+    $p = $line.Substring(2).Split("|", 5)
+    $cur = [ordered]@{ hash = $p[0]; date = $p[1]; ts = $p[2]; author = $p[3]; msg = $p[4]; add = 0; del = 0 }
   } elseif ($cur -and $line -match "changed") {
     if ($line -match "(\d+) insertion") { $cur.add = [int]$matches[1] }
     if ($line -match "(\d+) deletion") { $cur.del = [int]$matches[1] }

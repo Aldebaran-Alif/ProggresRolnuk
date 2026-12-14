@@ -84,6 +84,22 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const tagsOf = (m) => TAGS.filter(([, re]) => re.test(m)).map(([t]) => t);
 const fmtDate = (d) => new Date(d + "T00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+const fmtExact = (c) => c.ts
+  ? new Date(c.ts).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  : fmtDate(c.date);
+function timeAgo(ts) {
+  if (!ts) return "";
+  const sec = Math.max(0, Math.floor((Date.now() - new Date(ts).getTime()) / 1000));
+  if (sec < 60) return "baru saja";
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} menit lalu`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return `${hr} jam lalu`;
+  const day = Math.floor(hr / 24);
+  if (day < 30) return `${day} hari lalu`;
+  const mo = Math.floor(day / 30);
+  return `${mo} bulan lalu`;
+}
 
 function render(D) {
 const wip = new Set(Object.values(D.pending || {}).flat());
@@ -100,7 +116,8 @@ $("#stats").innerHTML = [
   [days, "hari aktif"],
   [authors.length, "kontributor"],
 ].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
-$("#meta").textContent = `Commit terakhir ${fmtDate(D.commits[0].date)} · data diambil ${D.generated}`;
+const latest = D.commits[0];
+$("#meta").innerHTML = `Commit terakhir <strong class="ago" data-ts="${latest.ts || ""}" title="${esc(fmtExact(latest))}">${timeAgo(latest.ts) || fmtDate(latest.date)}</strong> (${esc(fmtExact(latest))}) · data diambil ${esc(D.generated)}`;
 $("#repoLink").href = D.repo;
 $("#repoLink").textContent = D.repo.replace("https://", "");
 
@@ -116,7 +133,7 @@ const pendingHtml = Object.entries(D.pending || {}).map(([branch, hashes]) => {
     <header><span class="pulse"></span><h3>${esc(branch)}</h3>
       <span class="chip hot">${list.length} commit belum merge</span>
       <span class="chip">oleh ${esc(who)}</span><span class="chip">+${add.toLocaleString("id-ID")} baris</span>
-      <span class="chip">terakhir ${fmtDate(list[0].date)}</span></header>
+      <span class="chip">terakhir <span class="ago" data-ts="${list[0].ts || ""}" title="${esc(fmtExact(list[0]))}">${timeAgo(list[0].ts) || fmtDate(list[0].date)}</span></span></header>
     <div class="chips">${Object.entries(tagCount).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<span class="chip">${t} · ${n}</span>`).join("")}</div>
     <ul>${list.map((c) => `<li>${esc(c.msg)}</li>`).join("")}</ul>
   </article>`;
@@ -167,7 +184,9 @@ function renderLog() {
     ${cs.map((c) => `<div class="entry ${wip.has(c.hash) ? "wip" : ""}">
       <div class="msg">${esc(c.msg)}</div>
       <div class="sub"><a href="${D.repo}/commit/${c.hash}" target="_blank" rel="noopener">${c.hash}</a>
-        <span>${esc(c.author)}</span><span class="add">+${c.add}</span><span class="del">−${c.del}</span>
+        <span>${esc(c.author)}</span>
+        ${c.ts ? `<span class="ago" data-ts="${c.ts}" title="${esc(fmtExact(c))}">${timeAgo(c.ts)}</span>` : ""}
+        <span class="add">+${c.add}</span><span class="del">−${c.del}</span>
         ${tagsOf(c.msg).map((t) => `<span class="tag">#${t}</span>`).join("")}
         ${wip.has(c.hash) ? `<span class="del">● belum merge</span>` : ""}
         ${isNew.has(c.hash) ? `<span class="new">BARU</span>` : ""}</div></div>`).join("")}
@@ -450,6 +469,11 @@ function paintLive() {
     : ago === null ? "menghubungkan…" : `cek ${ago} dtk lalu${live.remaining !== null ? " · kuota " + live.remaining : ""}`;
 }
 setInterval(paintLive, 1000);
+setInterval(() => {
+  document.querySelectorAll("[data-ts]").forEach((el) => {
+    if (el.dataset.ts) el.textContent = timeAgo(el.dataset.ts);
+  });
+}, 30000);
 
 $("#liveBadge").onclick = () => syncLive();
 $("#liveToken").onclick = () => {
