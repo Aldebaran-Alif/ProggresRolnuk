@@ -366,44 +366,63 @@ async function syncMedia(pendingBranches) {
 }
 
 // ---------------------------------------------------------------------------
-// GitHub-style Contribution Heatmap (53 weeks ending today / latest commit)
+// GitHub-style Contribution Heatmap (from project creation date up to today)
 // ---------------------------------------------------------------------------
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+function parseUtcIso(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
 function renderContrib(commits, latestDate) {
   const counts = {};
-  commits.forEach((c) => { if (c.date) counts[c.date] = (counts[c.date] || 0) + 1; });
+  const dates = [];
+  commits.forEach((c) => {
+    if (!c.date) return;
+    counts[c.date] = (counts[c.date] || 0) + 1;
+    dates.push(c.date);
+  });
+  dates.sort();
 
   const now = new Date();
   const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const firstIso = dates[0] || todayIso;
   const endIso = latestDate && latestDate > todayIso ? latestDate : todayIso;
-  const [ey, em, ed] = endIso.split("-").map(Number);
-  const end = new Date(Date.UTC(ey, em - 1, ed));
 
-  const start = new Date(end);
-  start.setUTCDate(start.getUTCDate() - (52 * 7 + end.getUTCDay()));
+  const first = parseUtcIso(firstIso);
+  const end = parseUtcIso(endIso);
+  const start = new Date(first);
+  start.setUTCDate(start.getUTCDate() - first.getUTCDay()); // Sunday of creation week
+
+  const totalCols = Math.max(1, Math.floor((end - start) / 86400000 / 7) + 1);
+  const totalDays = Math.max(1, Math.floor((end - first) / 86400000) + 1);
+  const cellPx = totalCols <= 12 ? 18 : totalCols <= 26 ? 16 : 14;
 
   let maxDay = 1;
-  let totalYear = 0;
+  let busiest = { iso: firstIso, n: 0 };
+  let totalAll = 0;
+  let activeDays = 0;
   const cells = [];
   const monthLabels = [];
   let lastLabelCol = -10;
   const cur = new Date(start);
-  const totalCols = 53;
 
   for (let col = 0; col < totalCols; col++) {
     let colMonthLabel = null;
     for (let row = 0; row < 7; row++) {
       const iso = cur.toISOString().slice(0, 10);
-      if (col === 0 && row === 0) colMonthLabel = MONTHS_SHORT[cur.getUTCMonth()];
+      const outOfRange = cur < first || cur > end;
+      if (col === 0 && row === 0) colMonthLabel = MONTHS_SHORT[cur.getUTCMonth()] + (totalCols <= 12 ? " " + cur.getUTCFullYear() : "");
       if (cur.getUTCDate() === 1) colMonthLabel = MONTHS_SHORT[cur.getUTCMonth()];
-      const future = cur > end;
-      const n = future ? 0 : (counts[iso] || 0);
-      if (!future) {
-        totalYear += n;
+      const n = outOfRange ? 0 : (counts[iso] || 0);
+      if (!outOfRange) {
+        totalAll += n;
+        if (n > 0) activeDays++;
         if (n > maxDay) maxDay = n;
+        if (n > busiest.n) busiest = { iso, n };
       }
-      cells.push({ iso, n, future });
+      cells.push({ iso, n, pad: outOfRange });
       cur.setUTCDate(cur.getUTCDate() + 1);
     }
     if (colMonthLabel && col - lastLabelCol >= 2) {
@@ -417,31 +436,43 @@ function renderContrib(commits, latestDate) {
     .map((m) => `<span style="grid-column:${m.col + 1}">${m.label}</span>`)
     .join("");
   const gridHtml = cells.map((c) => {
-    if (c.future) return `<div class="c-cell pad"></div>`;
+    if (c.pad) return `<div class="c-cell pad"></div>`;
     const tip = c.n ? `${c.n} commit pada ${fmtDate(c.iso)}` : `Belum ada commit pada ${fmtDate(c.iso)}`;
     return `<div class="c-cell ${levelOf(c.n)}" data-date="${c.iso}" data-n="${c.n}" title="${esc(tip)}"></div>`;
   }).join("");
 
+  const factsHtml = totalCols < 26 ? `
+    <div class="contrib-facts">
+      <div><span>Mulai project</span><b>${fmtDate(firstIso)}</b></div>
+      <div><span>Umur project</span><b>${totalDays} hari (${totalCols} minggu)</b></div>
+      <div><span>Hari aktif</span><b>${activeDays} / ${totalDays} hari</b></div>
+      <div><span>Hari tersibuk</span><b>${busiest.n ? `${fmtDate(busiest.iso)} (${busiest.n})` : "—"}</b></div>
+    </div>` : "";
+
   $("#contribBox").innerHTML = `
-    <div class="contrib-scroll" id="contribScroll">
-      <div class="contrib-inner">
-        <div class="contrib-months">${monthsHtml}</div>
-        <div class="contrib-body">
-          <div class="contrib-days">
-            <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+    <div class="contrib-top" style="--cell:${cellPx}px">
+      <div class="contrib-scroll" id="contribScroll">
+        <div class="contrib-inner">
+          <div class="contrib-months">${monthsHtml}</div>
+          <div class="contrib-body">
+            <div class="contrib-days">
+              <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+            </div>
+            <div class="contrib-grid">${gridHtml}</div>
           </div>
-          <div class="contrib-grid">${gridHtml}</div>
         </div>
       </div>
+      ${factsHtml}
     </div>
     <div class="contrib-foot">
-      <span id="contribInfo">${totalYear.toLocaleString("id-ID")} kontribusi dalam 1 tahun terakhir</span>
+      <span id="contribInfo">${totalAll.toLocaleString("id-ID")} kontribusi sejak ${fmtDate(firstIso)} sampai sekarang</span>
       <span class="contrib-legend">Less <i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i> More</span>
     </div>`;
 
-  // On narrow screens, start scrolled to the latest weeks on the right.
   const scroller = $("#contribScroll");
-  if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+  if (scroller && scroller.scrollWidth > scroller.clientWidth + 4) {
+    scroller.scrollLeft = scroller.scrollWidth;
+  }
 
   $("#contribBox").querySelectorAll(".c-cell[data-date]").forEach((el) => {
     el.onclick = () => {
