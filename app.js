@@ -117,6 +117,7 @@ $("#stats").innerHTML = [
   [authors.length, "kontributor"],
 ].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
 const latest = D.commits[0];
+renderContrib(commits, latest ? latest.date : "");
 $("#meta").innerHTML = `Commit terakhir <strong class="ago" data-ts="${latest.ts || ""}" title="${esc(fmtExact(latest))}">${timeAgo(latest.ts) || fmtDate(latest.date)}</strong> (${esc(fmtExact(latest))}) · data diambil ${esc(D.generated)}`;
 $("#repoLink").href = D.repo;
 $("#repoLink").textContent = D.repo.replace("https://", "");
@@ -183,7 +184,7 @@ function renderLog() {
     (!q || c.msg.toLowerCase().includes(q)) && (!fa || c.author === fa) && (!ft || tagsOf(c.msg).includes(ft)));
   const groups = {};
   list.forEach((c) => (groups[c.date] ||= []).push(c));
-  $("#log").innerHTML = Object.entries(groups).map(([d, cs]) => `<div class="day"><time>${fmtDate(d)}</time><div>
+  $("#log").innerHTML = Object.entries(groups).map(([d, cs]) => `<div class="day" data-day="${d}"><time>${fmtDate(d)}</time><div>
     ${cs.map((c) => `<div class="entry ${wip.has(c.hash) ? "wip" : ""}">
       <div class="msg">${esc(c.msg)}</div>
       <div class="sub"><a href="${D.repo}/commit/${c.hash}" target="_blank" rel="noopener">${c.hash}</a>
@@ -362,6 +363,99 @@ async function syncMedia(pendingBranches) {
     for (const b of pendingBranches) await scan(b, true);
     STATE.media = [...map.values()];
   } catch {}
+}
+
+// ---------------------------------------------------------------------------
+// GitHub-style Contribution Heatmap (53 weeks ending today / latest commit)
+// ---------------------------------------------------------------------------
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function renderContrib(commits, latestDate) {
+  const counts = {};
+  commits.forEach((c) => { if (c.date) counts[c.date] = (counts[c.date] || 0) + 1; });
+
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const endIso = latestDate && latestDate > todayIso ? latestDate : todayIso;
+  const [ey, em, ed] = endIso.split("-").map(Number);
+  const end = new Date(Date.UTC(ey, em - 1, ed));
+
+  const start = new Date(end);
+  start.setUTCDate(start.getUTCDate() - (52 * 7 + end.getUTCDay()));
+
+  let maxDay = 1;
+  let totalYear = 0;
+  const cells = [];
+  const monthLabels = [];
+  let lastLabelCol = -10;
+  const cur = new Date(start);
+  const totalCols = 53;
+
+  for (let col = 0; col < totalCols; col++) {
+    let colMonthLabel = null;
+    for (let row = 0; row < 7; row++) {
+      const iso = cur.toISOString().slice(0, 10);
+      if (col === 0 && row === 0) colMonthLabel = MONTHS_SHORT[cur.getUTCMonth()];
+      if (cur.getUTCDate() === 1) colMonthLabel = MONTHS_SHORT[cur.getUTCMonth()];
+      const future = cur > end;
+      const n = future ? 0 : (counts[iso] || 0);
+      if (!future) {
+        totalYear += n;
+        if (n > maxDay) maxDay = n;
+      }
+      cells.push({ iso, n, future });
+      cur.setUTCDate(cur.getUTCDate() + 1);
+    }
+    if (colMonthLabel && col - lastLabelCol >= 2) {
+      monthLabels.push({ col, label: colMonthLabel });
+      lastLabelCol = col;
+    }
+  }
+
+  const levelOf = (n) => (n <= 0 ? "" : "lv" + Math.min(4, Math.ceil((n / maxDay) * 4)));
+  const monthsHtml = monthLabels
+    .map((m) => `<span style="grid-column:${m.col + 1}">${m.label}</span>`)
+    .join("");
+  const gridHtml = cells.map((c) => {
+    if (c.future) return `<div class="c-cell pad"></div>`;
+    const tip = c.n ? `${c.n} commit pada ${fmtDate(c.iso)}` : `Belum ada commit pada ${fmtDate(c.iso)}`;
+    return `<div class="c-cell ${levelOf(c.n)}" data-date="${c.iso}" data-n="${c.n}" title="${esc(tip)}"></div>`;
+  }).join("");
+
+  $("#contribBox").innerHTML = `
+    <div class="contrib-scroll" id="contribScroll">
+      <div class="contrib-inner">
+        <div class="contrib-months">${monthsHtml}</div>
+        <div class="contrib-body">
+          <div class="contrib-days">
+            <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+          </div>
+          <div class="contrib-grid">${gridHtml}</div>
+        </div>
+      </div>
+    </div>
+    <div class="contrib-foot">
+      <span id="contribInfo">${totalYear.toLocaleString("id-ID")} kontribusi dalam 1 tahun terakhir</span>
+      <span class="contrib-legend">Less <i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i> More</span>
+    </div>`;
+
+  // On narrow screens, start scrolled to the latest weeks on the right.
+  const scroller = $("#contribScroll");
+  if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+
+  $("#contribBox").querySelectorAll(".c-cell[data-date]").forEach((el) => {
+    el.onclick = () => {
+      const n = +el.dataset.n;
+      const iso = el.dataset.date;
+      $("#contribInfo").textContent = n
+        ? `${n} commit pada ${fmtDate(iso)}`
+        : `Belum ada commit pada ${fmtDate(iso)}`;
+      if (n > 0) {
+        const target = document.querySelector(`.day[data-day="${iso}"]`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+  });
 }
 
 // ---------------------------------------------------------------------------
