@@ -62,26 +62,6 @@
   ];
 }
 
-function buildRoadmap(D) {
-  const cat = D.catalog || {};
-  const active = new Set((cat.enemies || []).map((e) => e.toLowerCase().replace(/\s+/g, "_")));
-  const planned = (cat.plannedEnemies || []).filter((e) => !active.has(e.toLowerCase()) && e !== "Thief" && e !== "ArmoredThief");
-  const pendingBranches = Object.keys(D.pending || {});
-  const items = [];
-  if (pendingBranches.length) {
-    items.push([`Merge branch: ${pendingBranches.join(", ")}`, `${pendingBranches.length} branch fitur masih punya commit yang belum masuk main.`]);
-  }
-  if (planned.length) {
-    items.push([`Musuh terencana: ${planned.join(", ")}`, "Terdeteksi otomatis dari plannedEnemies di WorldZones.luau."]);
-  }
-  items.push(
-    ["Teknik senjata", "Ground Slam / Air Stomp disiapkan untuk weapon technique."],
-    ["Isi zona Desert of Foreboding Terror & Bjorn Cave", "Zona dan mirror Desert Gate sudah ada, belum ada builder khusus."],
-    [`Tambah quest (saat ini ${(cat.quests || []).length || 2} quest)`, "Terdeteksi otomatis dari QuestDefs.luau."],
-  );
-  return items;
-}
-
 const TAGS = [
   ["Dunia", /world|map|zona|forest|prairie|mountain|cave|grotto|bay|tebing|gua|mine|terrain|lighting/i],
   ["UI", /\bui\b|hud|menu|hotbar|banner|backpack|bag|customizer|tooltip/i],
@@ -164,9 +144,6 @@ $("#doneGrid").innerHTML = buildDone(D).map((d) => `<article class="card">
 
 // Media gallery
 renderMedia(D);
-
-// Roadmap
-$("#roadmap").innerHTML = buildRoadmap(D).map(([t, s]) => `<li><div><b>${esc(t)}</b><span>${esc(s)}</span></div></li>`).join("");
 
 // Activity
 const perDay = {};
