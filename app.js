@@ -1,72 +1,86 @@
-﻿// Curated summaries (from reading the repo source + commit history).
-const DONE = [
-  { icon: "🗺️", title: "Dunia & Map", unit: "zona", count: 12, items: [
-    "The Prairie multi-elevasi + Havenbrook Village 2-tier",
-    "The Forest 10x sebagai hub (Prairie, Big Bay, Desert, South Frontier)",
-    "Big Bay & Dojo's Approach (Terrain Water, tekstur)",
-    "The Mountain 368 stud, 5 jalur pendakian, Mountain Outpost",
-    "Dead Man's Grotto bertingkat + Cold Trail cliff",
-    "Lighting & color grading per zona, fix Z-fighting",
-  ]},
-  { icon: "⚔️", title: "Combat", unit: "senjata", count: 4, items: [
-    "CombatService + DamageService server-authoritative",
-    "Old Sword, Wooden Dagger, Copper Sword, Magic Branch",
-    "Heavy wind-up glint emas (merah = unparryable)",
-    "Balance hitstun / stagger untuk player & musuh",
-    "Air Stomp, Ground Slam, Hero Landing",
-  ]},
-  { icon: "👹", title: "Musuh & AI", unit: "musuh", count: 3, items: [
-    "Thief dengan pola serangan & weapon pool",
-    "Armored Thief",
-    "Prairie Slime",
-    "Spawn populasi Prairie (EnemyConfig)",
-  ]},
-  { icon: "🖌️", title: "UI hand-drawn", unit: "layar", count: 9, items: [
-    "Main Menu gaya Persona + 5 slot save",
-    "HUD gameplay, Hotbar, Status, Cooldown",
-    "Bag (Materials/Key Items) + Backpack senjata (E) + tooltip",
-    "Character Customizer (wajah, rambut, ras)",
-    "Tema ink 9-slice (18 PNG) + font Bodoni",
-    "Banner Quest Started/Updated/Completed, fade saat mati",
-    "Setting ukuran HUD 75%–140%",
-  ]},
-  { icon: "🕺", title: "Animasi R6", unit: "set clip", count: 3, items: [
-    "Locomotion R6 (walk/sprint) dengan priority blending",
-    "Combo Old Sword",
-    "Minum potion & makan apple",
-    "Idle 60 dtk: duduk & tancapkan senjata",
-  ]},
-  { icon: "✨", title: "VFX", unit: "tekstur", count: 10, items: [
-    "10 tekstur PNG menggantikan neon cube/sphere",
-    "Pooling, catch-up hit-stop, camera shake",
-    "Blizzard di gunung, ambient VFX dunia",
-  ]},
-  { icon: "📜", title: "NPC & Quest", unit: "quest", count: 2, items: [
-    "Elder-ton (Classic Skeleton R6) + cutscene interaktif",
-    "Captain Bram: Bandit Trouble & Meadow Bounty",
-    "Dialog NPC Mountain Outpost",
-  ]},
-  { icon: "💾", title: "Sistem inti", unit: "skill", count: 8, items: [
-    "PlayerData: 5 slot, session lease 90 dtk, autosave",
-    "Economy, Shop, Bank (Teller), Cabinet",
-    "Progression + 8 skill (Base/Aced) + stat equipment",
-    "Tebang pohon (TreeGathering)",
-    "Fast travel: 4 bed + 6 mirror",
-  ]},
-  { icon: "🛠️", title: "Tooling", unit: "tool", count: 1, items: [
-    "rojo-sync (GUI + CLI) untuk Rojo 7.7.1",
-    "WORKFLOW.md & SYNC_GUIDE.md untuk 2 developer",
-    "AGENTS.md: wajib cek origin/main dulu",
-  ]},
-];
+﻿function buildDone(D) {
+  const cat = D.catalog || {};
+  const weapons = cat.weapons || [];
+  const enemies = cat.enemies || [];
+  const quests = cat.quests || [];
+  const skills = cat.skills || [];
+  const shopItems = cat.shopItems || [];
+  const vfxCount = (D.media || []).filter((m) => m.path.startsWith("assets/vfx/")).length || 10;
+  return [
+    { icon: "🗺️", title: "Dunia & Map", unit: "zona", count: 12, items: [
+      "The Prairie multi-elevasi + Havenbrook Village 2-tier",
+      "The Forest 10x sebagai hub (Prairie, Big Bay, Desert, South Frontier)",
+      "Big Bay & Dojo's Approach (Terrain Water, tekstur)",
+      "The Mountain 368 stud, 5 jalur pendakian, Mountain Outpost",
+      "Dead Man's Grotto, Bandit Mine & King's Den + Cold Trail cliff",
+      "Lighting & color grading per zona, fix Z-fighting",
+    ]},
+    { icon: "⚔️", title: "Combat & Senjata", unit: "senjata", count: weapons.length || 4, items: [
+      "CombatService + DamageService server-authoritative",
+      ...(weapons.length ? [`Katalog: ${weapons.join(", ")}`] : ["Old Sword, Wooden Dagger, Copper Sword, Magic Branch"]),
+      "Parry recoil, poise stagger & sizeClass (Small/Medium/Big)",
+      "Unparryable Red Eye Flare & 4-pt Heavy Flash",
+    ]},
+    { icon: "👹", title: "Musuh & AI", unit: "musuh", count: enemies.length || 3, items: [
+      ...(enemies.length ? enemies.map((e) => `${e} aktif di EnemyConfig`) : ["Thief", "Armored Thief", "Prairie Slime"]),
+      "AI ambush, burrowing Mossbud, & combo Living Rock",
+    ]},
+    { icon: "🖌️", title: "UI hand-drawn", unit: "layar", count: 10, items: [
+      "Main Menu gaya Persona + 5 slot save",
+      "HUD gameplay, Hotbar, Status, Cooldown, Quest Banner",
+      "Bag (Materials/Key Items) + Backpack senjata (E) + tooltip",
+      "Book UI 5 tab + Bestiary 3D ViewportFrame",
+      "Character Customizer, NPC Dialogue camera & Ink Admin Panel",
+      "Tema ink 9-slice + font Bodoni + HUD Size 75%–140%",
+    ]},
+    { icon: "🕺", title: "Animasi R6", unit: "set clip", count: 3, items: [
+      "Locomotion R6 (walk/sprint) & upright unarmed Idle",
+      "Combo Old Sword & gerak musuh R6",
+      "Minum potion, makan apple & idle 60 dtk duduk",
+    ]},
+    { icon: "✨", title: "VFX & Audio", unit: "tekstur", count: vfxCount, items: [
+      `${vfxCount} tekstur PNG menggantikan neon cube/sphere`,
+      "Pooling, catch-up hit-stop, camera shake & blizzard",
+      "Sistem Audio 2-layer zona & pooled Combat/UI SFX",
+    ]},
+    { icon: "📜", title: "NPC & Quest", unit: "quest", count: quests.length || 2, items: [
+      "Elder-ton (Classic Skeleton R6) + cutscene interaktif",
+      ...(quests.length ? [`Quest aktif: ${quests.join(", ")}`] : ["Captain Bram: Bandit Trouble & Meadow Bounty"]),
+      "Dialog NPC Mountain Outpost & portrait camera",
+    ]},
+    { icon: "💾", title: "Sistem inti", unit: "skill", count: skills.length || 8, items: [
+      "PlayerData: 5 slot, session lease 90 dtk, autosave",
+      `Economy, Shop (${shopItems.length || 12} item), Bank, Cabinet`,
+      `Progression + ${skills.length || 8} skill (Base/Aced) + Mining & TreeGathering`,
+      "Fast travel: 4 bed + 6 mirror",
+    ]},
+    { icon: "🛠️", title: "Tooling", unit: "tool", count: 1, items: [
+      "rojo-sync (GUI + CLI) untuk Rojo 7.7.1",
+      "WORKFLOW.md & SYNC_GUIDE.md untuk 2 developer",
+      "AGENTS.md + prompt-timeline.jsonl live tracker",
+    ]},
+  ];
+}
 
-const ROADMAP = [
-  ["Merge branch fitur-handdrawn-ink-ui ke main", "19 commit (audio, Bandit Mine, Mossbud, Living Rock) masih di branch."],
-  ["Musuh es: Ice Assassin & Ice Golem", "Sudah tercatat di plannedEnemies untuk Pine Shelf, Glacier Ledge, Skyridge, Frozen Bridge."],
-  ["Teknik senjata", "Ground Slam / Air Stomp sengaja dimatikan sementara, disiapkan untuk weapon technique."],
-  ["Isi zona Desert of Foreboding Terror & Bjorn Cave", "Zona dan mirror Desert Gate sudah ada, belum ada builder khusus."],
-  ["Tambah quest", "Baru 2 quest (dari Captain Bram), keduanya target Thief."],
-];
+function buildRoadmap(D) {
+  const cat = D.catalog || {};
+  const active = new Set((cat.enemies || []).map((e) => e.toLowerCase().replace(/\s+/g, "_")));
+  const planned = (cat.plannedEnemies || []).filter((e) => !active.has(e.toLowerCase()) && e !== "Thief" && e !== "ArmoredThief");
+  const pendingBranches = Object.keys(D.pending || {});
+  const items = [];
+  if (pendingBranches.length) {
+    items.push([`Merge branch: ${pendingBranches.join(", ")}`, `${pendingBranches.length} branch fitur masih punya commit yang belum masuk main.`]);
+  }
+  if (planned.length) {
+    items.push([`Musuh terencana: ${planned.join(", ")}`, "Terdeteksi otomatis dari plannedEnemies di WorldZones.luau."]);
+  }
+  items.push(
+    ["Teknik senjata", "Ground Slam / Air Stomp disiapkan untuk weapon technique."],
+    ["Isi zona Desert of Foreboding Terror & Bjorn Cave", "Zona dan mirror Desert Gate sudah ada, belum ada builder khusus."],
+    [`Tambah quest (saat ini ${(cat.quests || []).length || 2} quest)`, "Terdeteksi otomatis dari QuestDefs.luau."],
+  );
+  return items;
+}
 
 const TAGS = [
   ["Dunia", /world|map|zona|forest|prairie|mountain|cave|grotto|bay|tebing|gua|mine|terrain|lighting/i],
@@ -136,13 +150,14 @@ const pendingHtml = Object.entries(D.pending || {}).map(([branch, hashes]) => {
       <span class="chip">oleh ${esc(who)}</span><span class="chip">+${add.toLocaleString("id-ID")} baris</span>
       <span class="chip">terakhir <span class="ago" data-ts="${list[0].ts || ""}" title="${esc(fmtExact(list[0]))}">${timeAgo(list[0].ts) || fmtDate(list[0].date)}</span></span></header>
     <div class="chips">${Object.entries(tagCount).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<span class="chip">${t} · ${n}</span>`).join("")}</div>
-    <ul>${list.map((c) => `<li>${esc(c.msg)}</li>`).join("")}</ul>
+    <ul>${list.map((c) => `<li class="clickable" data-hash="${c.hash}">${esc(c.msg)}</li>`).join("")}</ul>
   </article>`;
 }).join("");
 $("#pending").innerHTML = pendingHtml || `<p class="empty">Semua branch sudah di-merge ke main.</p>`;
+$("#pending").querySelectorAll("li[data-hash]").forEach((el) => (el.onclick = () => openCommitModal(el.dataset.hash)));
 
 // Done
-$("#doneGrid").innerHTML = DONE.map((d) => `<article class="card">
+$("#doneGrid").innerHTML = buildDone(D).map((d) => `<article class="card">
   <div class="count">${d.count}<small>${d.unit}</small></div>
   <div class="icon">${d.icon}</div><h3>${d.title}</h3>
   <ul>${d.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></article>`).join("");
@@ -151,7 +166,7 @@ $("#doneGrid").innerHTML = DONE.map((d) => `<article class="card">
 renderMedia(D);
 
 // Roadmap
-$("#roadmap").innerHTML = ROADMAP.map(([t, s]) => `<li><div><b>${esc(t)}</b><span>${esc(s)}</span></div></li>`).join("");
+$("#roadmap").innerHTML = buildRoadmap(D).map(([t, s]) => `<li><div><b>${esc(t)}</b><span>${esc(s)}</span></div></li>`).join("");
 
 // Activity
 const perDay = {};
@@ -186,7 +201,7 @@ function renderLog() {
   list.forEach((c) => (groups[c.date] ||= []).push(c));
   $("#log").innerHTML = Object.entries(groups).map(([d, cs]) => `<div class="day" data-day="${d}"><time>${fmtDate(d)}</time><div>
     ${cs.map((c) => `<div class="entry ${wip.has(c.hash) ? "wip" : ""}">
-      <div class="msg">${esc(c.msg)}</div>
+      <div class="msg" data-hash="${c.hash}" title="Klik untuk lihat file yang berubah">${esc(c.msg)}</div>
       <div class="sub"><a href="${D.repo}/commit/${c.hash}" target="_blank" rel="noopener">${c.hash}</a>
         <span>${esc(c.author)}</span>
         ${c.ts ? `<span class="ago" data-ts="${c.ts}" title="${esc(fmtExact(c))}">${timeAgo(c.ts)}</span>` : ""}
@@ -198,6 +213,10 @@ function renderLog() {
 }
 ["#q", "#fAuthor", "#fTag"].forEach((s) => ($(s).oninput = renderLog));
 renderLog();
+$("#log").onclick = (e) => {
+  const m = e.target.closest(".msg[data-hash]");
+  if (m) openCommitModal(m.dataset.hash);
+};
 }
 
 // New-commit notifications
@@ -346,14 +365,17 @@ document.querySelectorAll(".bg-switch button").forEach((b) => {
 });
 $("#lbClose").onclick = () => ($("#lightbox").hidden = true);
 $("#lightbox").onclick = (e) => { if (e.target.id === "lightbox") $("#lightbox").hidden = true; };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#lightbox").hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("#lightbox").hidden = true; $("#commitModal").hidden = true; } });
 
 async function syncMedia(pendingBranches) {
   const map = new Map();
+  let luauCount = 0;
   const scan = async (branch, wip) => {
     const t = await gh(`/git/trees/${encodeURIComponent(branch)}?recursive=1`);
     (t.tree || []).forEach((n) => {
-      if (n.type === "blob" && IMG_RE.test(n.path) && !map.has(n.path)) {
+      if (n.type !== "blob") return;
+      if (branch === "main" && n.path.endsWith(".luau")) luauCount++;
+      if (IMG_RE.test(n.path) && !map.has(n.path)) {
         map.set(n.path, { path: n.path, branch, wip });
       }
     });
@@ -362,7 +384,79 @@ async function syncMedia(pendingBranches) {
     await scan("main", false);
     for (const b of pendingBranches) await scan(b, true);
     STATE.media = [...map.values()];
+    if (luauCount > 0) STATE.luauFiles = luauCount;
   } catch {}
+}
+
+// ---------------------------------------------------------------------------
+// Live Luau Catalog & Planned Enemies Parser + Commit Detail Modal
+// ---------------------------------------------------------------------------
+function parseLuauField(text, field) {
+  const re = new RegExp(`^\\s*${field}\\s*=\\s*"([^"]+)"`, "gm");
+  return [...text.matchAll(re)].map((m) => m[1]);
+}
+
+function parsePlannedEnemies(text) {
+  const set = new Set();
+  for (const m of text.matchAll(/plannedEnemies\s*=\s*\{([^}]+)\}/g)) {
+    for (const s of m[1].matchAll(/"([^"]+)"/g)) set.add(s[1]);
+  }
+  return [...set];
+}
+
+async function syncCatalogs() {
+  const load = async (file) => {
+    try {
+      const r = await gh(`/contents/src/shared/${file}?ref=main`);
+      return r && r.content ? decodeBase64Utf8(r.content) : "";
+    } catch { return ""; }
+  };
+  const [wc, ec, qd, sc, sh, wz] = await Promise.all([
+    load("WeaponCatalog.luau"), load("EnemyConfig.luau"), load("QuestDefs.luau"),
+    load("SkillCatalog.luau"), load("ShopCatalog.luau"), load("WorldZones.luau"),
+  ]);
+  if (!wc && !ec && !qd) return;
+  STATE.catalog = {
+    weapons: parseLuauField(wc, "displayName"),
+    enemies: parseLuauField(ec, "displayName"),
+    quests: parseLuauField(qd, "title"),
+    skills: parseLuauField(sc, "name"),
+    shopItems: parseLuauField(sh, "name"),
+    plannedEnemies: parsePlannedEnemies(wz),
+  };
+}
+
+const commitCache = new Map();
+$("#cmClose").onclick = () => ($("#commitModal").hidden = true);
+$("#commitModal").onclick = (e) => { if (e.target.id === "commitModal") $("#commitModal").hidden = true; };
+
+async function openCommitModal(hash) {
+  const c = STATE.commits.find((x) => x.hash === hash);
+  $("#cmMsg").textContent = c ? c.msg : hash;
+  $("#cmMeta").innerHTML = c
+    ? `<span>${esc(c.author)}</span><span>${esc(fmtExact(c))}</span><span>${hash}</span>`
+    : `<span>${esc(hash)}</span>`;
+  $("#cmLink").href = `${STATE.repo}/commit/${hash}`;
+  $("#cmStats").textContent = "Memuat daftar file dari GitHub…";
+  $("#cmFiles").innerHTML = `<p class="empty">Mengambil detail commit…</p>`;
+  $("#commitModal").hidden = false;
+  try {
+    let data = commitCache.get(hash);
+    if (!data) {
+      data = await gh("/commits/" + hash);
+      commitCache.set(hash, data);
+    }
+    const files = data.files || [];
+    const st = data.stats || { additions: 0, deletions: 0 };
+    $("#cmStats").textContent = `${files.length} file berubah · +${st.additions} −${st.deletions}`;
+    $("#cmFiles").innerHTML = files.map((f) => `<div class="cm-file">
+      <span>${esc(f.filename)}</span>
+      <span class="cm-stat"><span class="cm-badge ${esc(f.status)}">${esc(f.status)}</span><span class="add">+${f.additions}</span><span class="del">−${f.deletions}</span></span>
+    </div>`).join("") || `<p class="empty">Tidak ada perubahan file.</p>`;
+  } catch (e) {
+    $("#cmStats").textContent = e.message;
+    $("#cmFiles").innerHTML = `<p class="empty">Gagal memuat file (${esc(e.message)}). Buka langsung di GitHub.</p>`;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -375,14 +469,16 @@ function parseUtcIso(iso) {
   return new Date(Date.UTC(y, m - 1, d));
 }
 
-function renderContrib(commits, latestDate) {
+let contribAuthor = "";
+
+function renderContrib(allCommits, latestDate) {
+  const allAuthors = [...new Set(allCommits.map((c) => c.author))];
+  const filtered = contribAuthor ? allCommits.filter((c) => c.author === contribAuthor) : allCommits;
+
   const counts = {};
   const dates = [];
-  commits.forEach((c) => {
-    if (!c.date) return;
-    counts[c.date] = (counts[c.date] || 0) + 1;
-    dates.push(c.date);
-  });
+  allCommits.forEach((c) => { if (c.date) dates.push(c.date); });
+  filtered.forEach((c) => { if (c.date) counts[c.date] = (counts[c.date] || 0) + 1; });
   dates.sort();
 
   const now = new Date();
@@ -403,6 +499,10 @@ function renderContrib(commits, latestDate) {
   let busiest = { iso: firstIso, n: 0 };
   let totalAll = 0;
   let activeDays = 0;
+  let curStreak = 0;
+  let bestStreak = 0;
+  let last7 = 0;
+  let prev7 = 0;
   const cells = [];
   const monthLabels = [];
   let lastLabelCol = -10;
@@ -418,9 +518,13 @@ function renderContrib(commits, latestDate) {
       const n = outOfRange ? 0 : (counts[iso] || 0);
       if (!outOfRange) {
         totalAll += n;
-        if (n > 0) activeDays++;
+        if (n > 0) { activeDays++; curStreak++; if (curStreak > bestStreak) bestStreak = curStreak; }
+        else curStreak = 0;
         if (n > maxDay) maxDay = n;
         if (n > busiest.n) busiest = { iso, n };
+        const ageDays = Math.floor((end - cur) / 86400000);
+        if (ageDays >= 0 && ageDays < 7) last7 += n;
+        else if (ageDays >= 7 && ageDays < 14) prev7 += n;
       }
       cells.push({ iso, n, pad: outOfRange });
       cur.setUTCDate(cur.getUTCDate() + 1);
@@ -441,15 +545,25 @@ function renderContrib(commits, latestDate) {
     return `<div class="c-cell ${levelOf(c.n)}" data-date="${c.iso}" data-n="${c.n}" title="${esc(tip)}"></div>`;
   }).join("");
 
+  const paceDiff = last7 - prev7;
+  const paceLabel = prev7 ? `${last7} vs ${prev7} (${paceDiff >= 0 ? "+" : ""}${paceDiff})` : `${last7} commit`;
   const factsHtml = totalCols < 26 ? `
     <div class="contrib-facts">
       <div><span>Mulai project</span><b>${fmtDate(firstIso)}</b></div>
-      <div><span>Umur project</span><b>${totalDays} hari (${totalCols} minggu)</b></div>
       <div><span>Hari aktif</span><b>${activeDays} / ${totalDays} hari</b></div>
+      <div><span>Streak terbaik</span><b>${bestStreak} hari berturut</b></div>
+      <div><span>7 hari terakhir</span><b>${paceLabel}</b></div>
       <div><span>Hari tersibuk</span><b>${busiest.n ? `${fmtDate(busiest.iso)} (${busiest.n})` : "—"}</b></div>
     </div>` : "";
 
+  const authorPills = [`<button data-a="" class="${!contribAuthor ? "on" : ""}">Semua</button>`,
+    ...allAuthors.map((a) => `<button data-a="${esc(a)}" class="${contribAuthor === a ? "on" : ""}">${esc(a)}</button>`)].join("");
+
   $("#contribBox").innerHTML = `
+    <div class="contrib-head">
+      <span class="chip">${totalAll.toLocaleString("id-ID")} kontribusi${contribAuthor ? " · " + esc(contribAuthor) : ""}</span>
+      <div class="contrib-authors">${authorPills}</div>
+    </div>
     <div class="contrib-top" style="--cell:${cellPx}px">
       <div class="contrib-scroll" id="contribScroll">
         <div class="contrib-inner">
@@ -473,6 +587,10 @@ function renderContrib(commits, latestDate) {
   if (scroller && scroller.scrollWidth > scroller.clientWidth + 4) {
     scroller.scrollLeft = scroller.scrollWidth;
   }
+
+  $("#contribBox").querySelectorAll(".contrib-authors button").forEach((b) => {
+    b.onclick = () => { contribAuthor = b.dataset.a; renderContrib(allCommits, latestDate); };
+  });
 
   $("#contribBox").querySelectorAll(".c-cell[data-date]").forEach((el) => {
     el.onclick = () => {
@@ -658,8 +776,10 @@ async function syncLive() {
       STATE.branches = names;
       await syncMedia(Object.keys(pending));
       await syncPrompts(Object.keys(pending));
-    } else if (!STATE.prompts) {
-      await syncPrompts(Object.keys(STATE.pending || {}));
+      await syncCatalogs();
+    } else {
+      if (!STATE.prompts) await syncPrompts(Object.keys(STATE.pending || {}));
+      if (!STATE.catalog) await syncCatalogs();
     }
 
     live.lastOk = Date.now();

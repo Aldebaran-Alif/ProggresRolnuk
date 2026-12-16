@@ -77,6 +77,28 @@ Add-PromptsFromRef "origin/main" "main" $false
 foreach ($b in $pending.Keys) { Add-PromptsFromRef "origin/$b" $b $true }
 $prompts = @($promptMap.Values | Sort-Object -Property ts -Descending)
 
+# Lightweight Luau catalog snapshot (for instant first paint before live API sync)
+function Read-LuauField([string]$file, [string]$field) {
+  $p = "$Repo\src\shared\$file"
+  if (-not (Test-Path $p)) { return @() }
+  return @([regex]::Matches((Get-Content $p -Raw), "(?m)^\s*$field\s*=\s*""([^""]+)""") | ForEach-Object { $_.Groups[1].Value })
+}
+$plannedEnemies = @()
+$wzPath = "$Repo\src\shared\WorldZones.luau"
+if (Test-Path $wzPath) {
+  $plannedEnemies = @([regex]::Matches((Get-Content $wzPath -Raw), 'plannedEnemies\s*=\s*\{([^}]+)\}') |
+    ForEach-Object { [regex]::Matches($_.Groups[1].Value, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } } |
+    Select-Object -Unique)
+}
+$catalog = [ordered]@{
+  weapons        = Read-LuauField "WeaponCatalog.luau" "displayName"
+  enemies        = Read-LuauField "EnemyConfig.luau" "displayName"
+  quests         = Read-LuauField "QuestDefs.luau" "title"
+  skills         = Read-LuauField "SkillCatalog.luau" "name"
+  shopItems      = Read-LuauField "ShopCatalog.luau" "name"
+  plannedEnemies = $plannedEnemies
+}
+
 $data = [ordered]@{
   generated = (Get-Date -Format "yyyy-MM-dd HH:mm")
   repo      = "https://github.com/Aldebaran-Alif/game-rolnuk"
@@ -86,6 +108,7 @@ $data = [ordered]@{
   pending   = $pending
   media     = @($mediaMap.Values)
   prompts   = $prompts
+  catalog   = $catalog
   commits   = $commits
 }
 Pop-Location

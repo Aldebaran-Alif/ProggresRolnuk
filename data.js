@@ -1,8 +1,8 @@
 ﻿window.REPO_DATA = {
-    "generated":  "2026-12-14 20:45",
+    "generated":  "2026-12-16 15:19",
     "repo":  "https://github.com/Aldebaran-Alif/game-rolnuk",
-    "luauFiles":  69,
-    "loc":  47596,
+    "luauFiles":  72,
+    "loc":  51932,
     "branches":  [
                      "fitur-anim-consume",
                      "fitur-character-customizer",
@@ -14,11 +14,7 @@
                      "main"
                  ],
     "pending":  {
-                    "fitur-handdrawn-ink-ui":  [
-                                                   "1a3c1a2",
-                                                   "ccaf6fb",
-                                                   "67f2060"
-                                               ]
+
                 },
     "media":  [
                   {
@@ -132,6 +128,16 @@
                       "wip":  false
                   },
                   {
+                      "path":  "assets/vfx/heavy_star_4pt_yellow.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
+                      "path":  "assets/vfx/unparryable_star_4pt_red.png",
+                      "branch":  "main",
+                      "wip":  false
+                  },
+                  {
                       "path":  "assets/vfx/vfx_block_shield.png",
                       "branch":  "main",
                       "wip":  false
@@ -184,6 +190,86 @@
               ],
     "prompts":  [
                     {
+                        "ts":  "2026-12-14T22:06:00+07:00",
+                        "date":  "2026-12-14",
+                        "author":  "Elang",
+                        "branch":  "fitur-handdrawn-ink-ui",
+                        "prompt":  "pisahkan animasi brief parry stun vs full stagger (saat Parry M1 jangan putar animasi Staggered, cukup pose recoil/flinch berdiri singkat) dan hilangkan teks pop-up PARRY! dari layar",
+                        "summary":  "Ganti animasi ParryRecoil di ThiefService ke HitFlinch berdiri singkat (Stagger khusus Full Stagger) dan hapus pop-up teks PARRY! di EnemyClient agar feedback parry murni lewat SFX, VFX, dan reaksi musuh",
+                        "tags":  [
+                                     "Combat",
+                                     "Musuh/AI",
+                                     "UI"
+                                 ],
+                        "wip":  false
+                    },
+                    {
+                        "ts":  "2026-12-14T21:59:15+07:00",
+                        "date":  "2026-12-14",
+                        "author":  "Elang",
+                        "branch":  "fitur-handdrawn-ink-ui",
+                        "prompt":  "perpanjang durasi brief parry stun (recoil) saat player mem-Parry M1/Basic Attack Thief, Brute, Mossbud, dan Pebble menjadi 1.2-1.4 detik (lebih singkat dari full Stagger), pertahankan reset combo string, dan Living Rock tetap kebal parry-stop/stagger",
+                        "summary":  "Naikkan parryRecoilDuration Thief/Brute/Mossbud/Pebble ke 1.20-1.35s, sesuaikan staggerDuration Full Stagger ke 2.10-2.40s, longgarkan clamp recoil \u0026 tahan pose off-balance di ThiefService",
+                        "tags":  [
+                                     "Combat",
+                                     "Musuh/AI"
+                                 ],
+                        "wip":  false
+                    },
+                    {
+                        "ts":  "2026-12-14T22:10:20+07:00",
+                        "date":  "2026-12-14",
+                        "author":  "Elang",
+                        "branch":  "fitur-handdrawn-ink-ui",
+                        "prompt":  "tambahkan efek kamera dialog NPC di QuestHudController: tween halus ~0.35s ke wajah/badan atas NPC dari sudut depan sedikit serong (~6-7 stud, di atas banner dialog), kembalikan halus ke CameraType.Custom saat tutup/mati/respawn, jangan timpa cutscene ElderTonCutsceneController, dan hormati ReducedMotionEnabled",
+                        "summary":  "Tambahkan kamera portrait dialog NPC (tween 0.35s, raycast anti-tembok, framing di atas banner, restore Custom pada tutup/mati/respawn, hormati ReducedMotionEnabled) di QuestHudController dengan guard ElderTonCutsceneController.IsActive dan npcRoot di QuestDialogueService",
+                        "tags":  [
+                                     "Quest/NPC",
+                                     "UI"
+                                 ],
+                        "wip":  false
+                    },
+                    {
+                        "ts":  "2026-12-15T13:41:45+07:00",
+                        "date":  "2026-12-15",
+                        "author":  "Elang",
+                        "branch":  "fitur-handdrawn-ink-ui",
+                        "prompt":  "tambahkan sistem telegraph Unparryable (Red Eye Flare bintang 4-sudut runcing merah inti putih di area mata/kepala + Red Highlight + SFX 115950712237348, menembus Parry), perbarui Yellow Flash Heavy Attack ke bintang 4-sudut kuning menyala, ubah Ground Slam Living Rock jadi Unparryable tanpa efek ring di tanah, dan ganti notifikasi teks Ambush jadi BillboardGui tanda seru (!) gaya tinta/serif di atas kepala player + SFX 80709596198024",
+                        "summary":  "Upload 2 sprite bintang 4-sudut (Yellow Heavy \u0026 Red Unparryable), tambah sistem Unparryable reusable menembus Parry di DamageService/EnemyConfig/ThiefService, ubah GolemOverheadSmash jadi Unparryable tanpa ground ring, perbarui Heavy Flash \u0026 tambah BillboardGui tanda seru (!) + SFX 115950712237348 \u0026 80709596198024 untuk ambush Mossbud/Living Rock",
+                        "tags":  [
+                                     "Combat",
+                                     "Musuh/AI",
+                                     "VFX",
+                                     "Audio"
+                                 ],
+                        "wip":  false
+                    },
+                    {
+                        "ts":  "2026-12-15T13:13:45+07:00",
+                        "date":  "2026-12-15",
+                        "author":  "Elang",
+                        "branch":  "fitur-handdrawn-ink-ui",
+                        "prompt":  "selaraskan gaya lingkungan The Prairie dan BANDIT KING\u0027S DEN ke style bloxy-stylized: ganti pohon The Prairie menjadi 3-4 variasi pohon kotak bertingkat + tunas kecil \u0026 semak bloxy bertumpuk, pendekkan dan selaraskan rumput Terrain ke style bloxy, hapus seluruh plang penunjuk arah di dalam gua BANDIT KING\u0027S DEN, dan tambahkan lumut serta sulur lumut gantung bloxy di langit-langit gua",
+                        "summary":  "Rombak StylizedFoliageBuilder ke 4 variasi pohon bloxy bertingkat (Classic, LushWide, TallStep, SplitOak), tunas bloxy, \u0026 semak bloxy; pendekkan GrassLength Terrain ke 0.36 + warna earthy bloxy di PrairieTerrainBuilder; hapus semua plang arah interior gua dan tambahkan lumut \u0026 sulur lumut gantung bloxy di BanditMineBuilder",
+                        "tags":  [
+                                     "Dunia"
+                                 ],
+                        "wip":  false
+                    },
+                    {
+                        "ts":  "2026-12-14T20:55:45+07:00",
+                        "date":  "2026-12-14",
+                        "author":  "Elang",
+                        "branch":  "fitur-handdrawn-ink-ui",
+                        "prompt":  "tambahkan kategori ukuran musuh sizeClass Small/Medium/Big di EnemyConfig dan terapkan aturan parry: Small/Medium Basic Parry recoil + reset combo + Poise drain, Heavy/Poise 0 full Stagger; Big (Living Rock) Unstoppable kebal parry-stop, combo reset, dan stagger",
+                        "summary":  "Tambahkan sizeClass Small/Medium/Big di EnemyConfig, reset combo string \u0026 EnemyComboStep pada Small/Medium saat Basic Parry Recoil/Stagger, serta buat Big (Living Rock) Unstoppable kebal parry-stop \u0026 stagger",
+                        "tags":  [
+                                     "Combat",
+                                     "Musuh/AI"
+                                 ],
+                        "wip":  false
+                    },
+                    {
                         "ts":  "2026-12-14T20:44:00+07:00",
                         "date":  "2026-12-14",
                         "author":  "Aldebaran",
@@ -194,9 +280,200 @@
                                      "Tooling"
                                  ],
                         "wip":  false
+                    },
+                    {
+                        "ts":  "2026-12-14T21:16:15+07:00",
+                        "date":  "2026-12-14",
+                        "author":  "Elang",
+                        "branch":  "fitur-handdrawn-ink-ui",
+                        "prompt":  "perbaiki 2 elemen HUD di PilgrammedStatusHud dan PilgrammedHotbarHud: Hotbar pakai wobbly_border_9slice.png dengan ScaleType.Stretch; HP \u0026 Mana Bar diluruskan rapi dengan garis tinta tipis halus",
+                        "summary":  "Ganti border Hotbar ke wobbly_border_9slice.png (ScaleType.Stretch) serta regenerasi \u0026 upload bar_sketch_frame/bg 640x64 lurus rapi bergaya tinta tipis untuk HP/Mana Bar",
+                        "tags":  [
+                                     "UI"
+                                 ],
+                        "wip":  false
+                    },
+                    {
+                        "ts":  "2026-12-14T21:48:35+07:00",
+                        "date":  "2026-12-14",
+                        "author":  "Elang",
+                        "branch":  "fitur-handdrawn-ink-ui",
+                        "prompt":  "perbaiki preview 3D ViewportFrame pada tab Bestiary untuk Thief dan Brute: hapus boneka blok manual lama, ganti dengan clone model asli Thief/Brute dari Workspace ke dalam WorldModel agar Shirt/Pants, wajah, helm/aksesoris, dan senjatanya tampil persis sama dengan kamera menghadap depan sedikit serong",
+                        "summary":  "Hapus boneka blok manual Thief \u0026 Brute di PilgrammedBookController, ganti dengan clone model asli dari Workspace.Enemies (plus fallback streaming-safe ReplicatedStorage.BestiaryPreviews dari ThiefService) ke WorldModel ViewportFrame dengan kamera depan sedikit serong",
+                        "tags":  [
+                                     "UI",
+                                     "Musuh/AI"
+                                 ],
+                        "wip":  false
+                    },
+                    {
+                        "ts":  "2026-12-14T21:38:00+07:00",
+                        "date":  "2026-12-14",
+                        "author":  "Elang",
+                        "branch":  "fitur-handdrawn-ink-ui",
+                        "prompt":  "perbarui UI Book / Ensiklopedia mengikuti layout screenshot Pilgrammed: 5 tab (Quests, Bestiary, Achievements, Guild, Status), Bestiary tampilkan semua musuh terbaru (Thief, Brute, Mossbud, Pebble, Living Rock) lengkap dengan label sizeClass Small/Medium/Big, deskripsi, dan daftar drop + persen, serta tab Quests tetap berjalan normal",
+                        "summary":  "Bangun PilgrammedBookController bergaya PilgrammedInkTheme dengan 5 tab (Quests, Bestiary 3D Viewport + sizeClass + drop %, Achievements, Guild, Status), metadata Bestiary di EnemyConfig, dan pelacakan kill Bestiary live di PlayerDataService/ProgressionService",
+                        "tags":  [
+                                     "UI",
+                                     "Musuh/AI"
+                                 ],
+                        "wip":  false
                     }
                 ],
+    "catalog":  {
+                    "weapons":  [
+                                    "Old Sword",
+                                    "Wooden Dagger",
+                                    "Copper Sword",
+                                    "Old Pickaxe",
+                                    "Iron Sword",
+                                    "Handwraps",
+                                    "Magic Branch",
+                                    "Health Potion"
+                                ],
+                    "enemies":  [
+                                    "Thief",
+                                    "Brute",
+                                    "Mossbud",
+                                    "Pebble",
+                                    "Living Rock"
+                                ],
+                    "quests":  [
+                                   "Bandit Trouble",
+                                   "Meadow Bounty"
+                               ],
+                    "skills":  [
+                                   "Tank",
+                                   "Iron Skin",
+                                   "Brawler",
+                                   "Keen Edge",
+                                   "Swift Hands",
+                                   "Arcane Mind",
+                                   "Athlete",
+                                   "Bloodthirst"
+                               ],
+                    "shopItems":  [
+                                      "Health Potion",
+                                      "Wooden Dagger",
+                                      "Copper Sword",
+                                      "Leather Hood",
+                                      "Wanderer Tunic",
+                                      "Apprentice Robe",
+                                      "Iron Helm",
+                                      "Squire Plate",
+                                      "Copper Ring",
+                                      "Azure Charm",
+                                      "Runner Boots",
+                                      "Parry Manual"
+                                  ],
+                    "plannedEnemies":  [
+                                           "stoneman",
+                                           "Thief",
+                                           "ArmoredThief",
+                                           "ice_assassin",
+                                           "ice_golem"
+                                       ]
+                },
     "commits":  [
+                    {
+                        "hash":  "d3b0cd9",
+                        "date":  "2026-12-15",
+                        "ts":  "2026-12-15T13:41:57+07:00",
+                        "author":  "Elang",
+                        "msg":  "Add reusable Unparryable Red Eye Flare telegraph, 4-pt Heavy Flash, Living Rock slam update, and Ambush ! alert",
+                        "add":  372,
+                        "del":  49
+                    },
+                    {
+                        "hash":  "faf93d3",
+                        "date":  "2026-12-15",
+                        "ts":  "2026-12-15T13:13:50+07:00",
+                        "author":  "Elang",
+                        "msg":  "Align Prairie foliage/grass and Bandit King\u0027s Den cave to bloxy-stylized aesthetic",
+                        "add":  772,
+                        "del":  448
+                    },
+                    {
+                        "hash":  "81f5a39",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T22:10:26+07:00",
+                        "author":  "Elang",
+                        "msg":  "Add smooth NPC dialogue portrait camera with cutscene, ReducedMotion, and respawn guards",
+                        "add":  263,
+                        "del":  6
+                    },
+                    {
+                        "hash":  "9d6267b",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T22:06:04+07:00",
+                        "author":  "Elang",
+                        "msg":  "Use standing HitFlinch for brief ParryRecoil and remove PARRY! popup text",
+                        "add":  3,
+                        "del":  3
+                    },
+                    {
+                        "hash":  "6aa8d6e",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T21:59:24+07:00",
+                        "author":  "Elang",
+                        "msg":  "Extend Basic Parry recoil stun to 1.2-1.35s and balance Full Stagger to 2.1-2.4s",
+                        "add":  13,
+                        "del":  11
+                    },
+                    {
+                        "hash":  "ea9f0df",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T21:48:40+07:00",
+                        "author":  "Elang",
+                        "msg":  "Clone real Thief \u0026 Brute R6 models into Bestiary ViewportFrame WorldModel with front-angled camera",
+                        "add":  258,
+                        "del":  124
+                    },
+                    {
+                        "hash":  "efc125a",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T21:38:05+07:00",
+                        "author":  "Elang",
+                        "msg":  "Rebuild Pilgrammed Book UI with 5 tabs, 3D Bestiary (sizeClass \u0026 drop %), and live Quest Log",
+                        "add":  1683,
+                        "del":  1
+                    },
+                    {
+                        "hash":  "b0f0c4a",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T21:16:32+07:00",
+                        "author":  "Elang",
+                        "msg":  "Refine Hotbar wobbly_border_9slice Stretch and neat straight hand-inked HP/Mana bars",
+                        "add":  17,
+                        "del":  13
+                    },
+                    {
+                        "hash":  "9315819",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T20:56:07+07:00",
+                        "author":  "Elang",
+                        "msg":  "Add enemy sizeClass (Small/Medium/Big) parry rules \u0026 Big unstoppable Living Rock",
+                        "add":  77,
+                        "del":  35
+                    },
+                    {
+                        "hash":  "963168d",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T20:52:25+07:00",
+                        "author":  "Elang",
+                        "msg":  "Merge remote-tracking branch \u0027origin/main\u0027 into fitur-handdrawn-ink-ui",
+                        "add":  0,
+                        "del":  0
+                    },
+                    {
+                        "hash":  "a9e2e6a",
+                        "date":  "2026-12-14",
+                        "ts":  "2026-12-14T20:46:44+07:00",
+                        "author":  "Elang",
+                        "msg":  "Rebalance Parry recoil/Poise stagger and fix Mossbud \u0026 Pebble locomotion",
+                        "add":  369,
+                        "del":  123
+                    },
                     {
                         "hash":  "8e1ae4d",
                         "date":  "2026-12-14",
